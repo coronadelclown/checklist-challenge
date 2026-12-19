@@ -1,7 +1,7 @@
 {
-  "name": "Capreolus Checklist Challenge",
-  "short_name": "Checklist",
-  "description": "Sfida di birdwatching di 24 ore con dati eBird",
+  "name": "Capreolus App",
+  "short_name": "Capreolus App",
+  "description": "Capreolus Checklist Challenge e Capreodex: sfide di birdwatching e collezione di specie con dati eBird",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
