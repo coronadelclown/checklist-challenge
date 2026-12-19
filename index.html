@@ -200,6 +200,14 @@ textarea{min-height:90px;resize:vertical}
 .tg .pt{grid-row:span 2;font-family:var(--hd);font-weight:600;font-size:26px;text-align:right;color:var(--ochre-t)}
 .tg .fq{grid-column:1;font-size:13px;color:var(--mut)}
 .links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;margin-top:8px}
+.rare{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:10px;padding:12px;border-radius:16px;border:2px solid var(--ochre);background:radial-gradient(circle at 0 0,var(--ochre-l),var(--card) 70%)}
+.rare svg{width:56px;height:56px}
+.rare .rk{font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--ochre-t)}
+.rare .nm{font-family:var(--hd);font-weight:600;font-size:21px;line-height:1.15}
+.rare .sc{color:var(--mut);font-size:14px;font-style:italic}
+.rare .fq{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.rare .pt{font-family:var(--hd);font-weight:600;font-size:30px;color:var(--ochre-t)}
+.rare.hit{box-shadow:0 0 0 2px var(--ok)}
 #map{height:320px;border-radius:16px;border:1px solid var(--line2);margin-top:12px;z-index:0;background:var(--sand)}
 #locMsg{min-height:1.5em}
 </style>
@@ -213,6 +221,21 @@ textarea{min-height:90px;resize:vertical}
   <div class="chips" id="chChips"></div>
   <h3 style="font-size:21px;margin-top:14px">Specie target</h3>
   <ul class="tg" id="chTargets"></ul>
+  <div id="rareBox" class="rare hide">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="30" fill="#d9a272"/>
+      <circle cx="32" cy="32" r="25" fill="none" stroke="#fff6ea" stroke-width="1.5" stroke-dasharray="2 3"/>
+      <g fill="#fff6ea"><path d="M16 38c6 1 11-1 15-6c3-4 7-6 11-5l7-3-3 5c1 6-3 12-10 14c-6 2-14 1-20-5z"/><circle cx="44" cy="29" r="1.2" fill="#b4733f"/></g>
+      <g fill="#fff6ea"><path d="M20 16l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z"/><path d="M45 44l.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z"/></g>
+    </svg>
+    <div class="rt">
+      <div class="rk">Rarità della zona</div>
+      <div class="nm" id="rareName"></div>
+      <div class="sc" id="rareSci"></div>
+    </div>
+    <div class="pt" id="rarePts"></div>
+    <div class="fq" id="rareInfo"></div>
+  </div>
   <div class="row" style="margin-top:16px" id="chActions">
     <button class="btn pri" id="startBtn">Accetta e avvia le 24 ore</button>
     <button class="btn" id="rerollBtn">Rilancia tutto</button>
@@ -235,18 +258,22 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
     <tr><th></th><th>Facile</th><th>Media</th><th>Difficile</th></tr>
     <tr><td>Raggio della zona</td><td>45–60% della distanza</td><td>30–40%</td><td>18–25%</td></tr>
     <tr><td>Obiettivo</td><td>specie di 3 checklist, valore mediano</td><td>4 checklist, 75° percentile</td><td>5 checklist, 90° percentile</td></tr>
-    <tr><td>Target</td><td>frequenti (≥40%)</td><td>intermedie (15–40%)</td><td>scarse (3–15%)</td></tr>
+    <tr><td>Target semplice (10 punti)</td><td>≥50% delle checklist</td><td>30–60%</td><td>15–35%</td></tr>
+    <tr><td>Target medio (30 punti)</td><td>25–50%</td><td>12–30%</td><td>6–15%</td></tr>
+    <tr><td>Target difficile (50 punti)</td><td>10–25%</td><td>5–12%</td><td>2–6%</td></tr>
     <tr><td>Moltiplicatore</td><td>×1</td><td>×1,25</td><td>×1,5</td></tr>
   </table>
   <p><strong>La zona.</strong> Il raggio dipende solo dalla difficoltà e da quanto vuoi spostarti, con una piccola variazione casuale (minimo 1 km, massimo 25 km). Il centro viene tirato a sorte in modo che l'intera zona resti entro la tua distanza massima. Per non finire in un posto senza dati, nella maggior parte dei tiri parte da una località con segnalazioni eBird recenti (hotspot o luogo personale, con la stessa probabilità) e viene poi spostato a caso.</p>
   <p><strong>Le specie della zona.</strong> Il "pool" comprende tutte le osservazioni pubbliche e validate degli ultimi 30 giorni nella zona: hotspot e luoghi personali, checklist complete, incomplete e occasionali. Restano fuori gli uccelli salvati solo in Merlin, che non entrano nei dati pubblici eBird, e le specie che eBird nasconde come sensibili.</p>
   <p><strong>L'obiettivo.</strong> La app pesca a caso gruppi di checklist complete fatte nella zona e conta quante specie diverse raccolgono insieme: è quanto trova chi fa un giro di 3, 4 o 5 checklist nella zona. Se le checklist complete sono meno di 6 usa una quota del pool (30–40%, 40–55%, 55–70%).</p>
-  <p><strong>La frequenza dei target.</strong> Si calcola sulle checklist complete, come nei grafici a barre di eBird, ed è una media pesata tra la zona e la provincia: (presenze nella zona + 6 × frequenza provinciale) / (checklist della zona + 6). Con poche checklist nella zona pesa di più la provincia, così una specie comunissima non diventa "rara" solo perché il campione locale è piccolo. Una specie assente da entrambi i campioni (per esempio un vagante) non può essere un target.</p>
+  <p><strong>La frequenza dei target.</strong> Si calcola sulle checklist complete, come nei grafici a barre di eBird, ed è una media pesata tra la zona e la provincia: (presenze nella zona + 6 × frequenza provinciale) / (checklist della zona + 6). Con poche checklist nella zona pesa di più la provincia, così una specie comunissima non diventa "rara" solo perché il campione locale è piccolo. Ogni target deve comparire in almeno una checklist completa del campione (della zona o della provincia): una specie mai registrata, per esempio un vagante, non può essere un target. Se in una fascia non c'è nessuna specie, la app sceglie quella con la frequenza più vicina e lo segnala.</p>
+  <p><strong>La rarità.</strong> A volte compare una quarta carta speciale da 100 punti. Esce solo se nella zona, negli ultimi 7 giorni, c'è un'osservazione che eBird classifica come "notevole" (cioè rara per quel luogo e quel periodo secondo i filtri dei revisori regionali) e che risulta convalidata. Gli esotici fuggiti non contano. È un bonus: l'uccello potrebbe essersi spostato.</p>
   <table>
     <tr><th>Voce</th><th>Punti</th></tr>
     <tr><td>Completamento</td><td>fino a 100, in proporzione a specie trovate / obiettivo</td></tr>
     <tr><td>Oltre l'obiettivo</td><td>+5 per ogni specie in più</td></tr>
-    <tr><td>Target</td><td>10 + 12 × log₂(1/frequenza), arrotondato a 5, da 10 a 80. Esempi: 80% → 15, 30% → 30, 10% → 50, 4% → 65</td></tr>
+    <tr><td>Target</td><td>10 semplice, 30 medio, 50 difficile</td></tr>
+    <tr><td>Rarità</td><td>+100, quando esce</td></tr>
     <tr><td>Tutti e 3 i target</td><td>+15 facile, +25 media, +40 difficile</td></tr>
     <tr><td>Fuori pool</td><td>+3 per ogni specie non segnalata nella zona negli ultimi 30 giorni</td></tr>
   </table>
@@ -299,16 +326,17 @@ const fatal = e => e && (e.status === 401 || e.status === 403 || e.status === 0)
 
 /* One setting drives zone size, species goal and target rarity. */
 const DIFF = {
-  facile:    { lab: 'Facile',    area: [.45, .60], k: 3, q: .50, qLab: 'valore mediano',  band: [.40, 1.01], lo: .30, hi: .40, m: 1,    all: 15, pts: 15 },
-  media:     { lab: 'Media',     area: [.30, .40], k: 4, q: .75, qLab: '75° percentile',  band: [.15, .40],  lo: .40, hi: .55, m: 1.25, all: 25, pts: 30 },
-  difficile: { lab: 'Difficile', area: [.18, .25], k: 5, q: .90, qLab: '90° percentile',  band: [.03, .15],  lo: .55, hi: .70, m: 1.5,  all: 40, pts: 50 }
+  // tb: frequency bands for the 10, 30 and 50 point targets; they shift toward rarer species as difficulty rises
+  facile:    { lab: 'Facile',    area: [.45, .60], k: 3, q: .50, qLab: 'valore mediano', tb: [[.50, 1.01], [.25, .50], [.10, .25]], lo: .30, hi: .40, m: 1,    all: 15 },
+  media:     { lab: 'Media',     area: [.30, .40], k: 4, q: .75, qLab: '75° percentile', tb: [[.30, .60], [.12, .30], [.05, .12]], lo: .40, hi: .55, m: 1.25, all: 25 },
+  difficile: { lab: 'Difficile', area: [.18, .25], k: 5, q: .90, qLab: '90° percentile', tb: [[.15, .35], [.06, .15], [.02, .06]], lo: .55, hi: .70, m: 1.5,  all: 40 }
 };
+const TK = ['easy', 'mid', 'hard'], TL = ['Target semplice', 'Target medio', 'Target difficile'], TP = [10, 30, 50];
+const RARE_PTS = 100;
 const OLD_M = { facile: 1, media: 1.2, difficile: 1.4 };
 const fhat = (k, n) => (k + 0.5) / (n + 1);
 const PRIOR = 6;
-const ptsFor = f => Math.max(10, Math.min(80, 5 * Math.round((10 + 12 * Math.log2(1 / f)) / 5)));
-const tierOf = f => f == null ? 'mid' : f >= .40 ? 'easy' : f >= .15 ? 'mid' : 'hard';
-const tierLab = { easy: 'Frequente', mid: 'Intermedia', hard: 'Scarsa' };
+const pctTxt = x => x >= 1 ? '100' : String(Math.round(x * 100));
 const RMAX = 25;
 const radiusRange = (travel, diff) => DIFF[diff].area.map(f => Math.min(RMAX, Math.max(1, half(travel * f))));
 
@@ -522,22 +550,44 @@ function freqFn(fr) {
   };
 }
 
-function pickTargets(pool, fr, diff) {
-  const D = DIFF[diff], F = freqFn(fr);
-  let list = pool;
-  if (F) {
-    let [lo, hi] = D.band;
-    for (let i = 0; i < 6; i++) {
-      list = pool.filter(p => { const f = F(p.c); return f >= lo && f < hi && f >= .015; });
-      if (list.length >= 3) break;
-      lo *= .75; hi = Math.min(1.01, hi * 1.25);
+// One target per tier (10, 30, 50 points). Each must appear in at least one sampled complete checklist,
+// so vagrants never become targets; eBird "notable" species are kept for the rarity card instead.
+function pickTargets(pool, fr, diff, skip = []) {
+  const D = DIFF[diff], F = freqFn(fr), skipS = new Set(skip);
+  const ev = c => (fr.counts[c] || 0) + ((fr.rcounts || {})[c] || 0);
+  const cand = pool.filter(p => !skipS.has(p.c) && (!F || (ev(p.c) > 0 && F(p.c) >= .015)));
+  const used = new Set(), out = [];
+  for (let i = 2; i >= 0; i--) {
+    const [lo, hi] = D.tb[i];
+    const free = cand.filter(p => !used.has(p.c));
+    let list = F ? free.filter(p => F(p.c) >= lo && F(p.c) < hi) : free, exact = true;
+    if (!list.length && F) {
+      const mid = Math.sqrt(lo * Math.min(hi, 1));
+      list = free.sort((x, y) => Math.abs(Math.log(F(x.c) / mid)) - Math.abs(Math.log(F(y.c) / mid))).slice(0, 2);
+      exact = false;
     }
-    if (!list.length) list = pool.filter(p => F(p.c) >= .015);
+    if (!list.length) continue;
+    const p = list[Math.floor(Math.random() * list.length)];
+    used.add(p.c);
+    out.push({ c: p.c, n: p.n, s: p.s, last: p.last, f: F ? F(p.c) : null, k: fr.counts[p.c] || 0, rk: (fr.rcounts || {})[p.c] || 0, tier: TK[i], lab: TL[i], pts: TP[i], exact });
   }
-  return shuffle(list).slice(0, 3).map(p => {
-    const f = F ? F(p.c) : null;
-    return { c: p.c, n: p.n, s: p.s, last: p.last, f, k: fr.counts[p.c] || 0, rk: (fr.rcounts || {})[p.c] || 0, tier: tierOf(f), lab: f == null ? 'Target' : tierLab[tierOf(f)], pts: f == null ? D.pts : ptsFor(f) };
-  }).sort((a, b) => a.pts - b.pts);
+  return out.sort((x, y) => x.pts - y.pts);
+}
+
+// eBird "notable" reports (flagged by regional reviewers' filters as rare for the place and season),
+// accepted as valid, inside the zone and reported in the last 7 days.
+async function findRarity(center, r) {
+  let obs;
+  try { obs = await api('data/obs/geo/recent/notable', { lat: center.lat.toFixed(2), lng: center.lng.toFixed(2), dist: Math.max(1, Math.ceil(r)), back: 7, detail: 'full', sppLocale: 'it' }); }
+  catch (e) { if (fatal(e)) throw e; return null; }
+  const ok = (obs || []).filter(o => o.obsValid === true && o.exoticCategory !== 'X' && typeof o.lat === 'number' && typeof o.lng === 'number' && km(center, o) <= r);
+  await loadTax(ok.map(o => o.speciesCode));
+  const by = new Map();
+  for (const o of ok) { const sp = toSp(o.speciesCode); if (!sp) continue; const p = by.get(sp); if (!p || (o.obsDt || '') > (p.obsDt || '')) by.set(sp, o); }
+  const list = [...by.entries()];
+  if (!list.length) return null;
+  const [c, o] = list[Math.floor(Math.random() * list.length)];
+  return { c, n: spName(c), s: spSci(c), last: o.obsDt || '', loc: o.locationPrivate ? 'località privata' : (o.locName || ''), dist: r1(km(center, o)), reviewed: !!o.obsReviewed, pts: RARE_PTS, others: list.length - 1 };
 }
 
 // Random centre such that the whole zone stays within the player's travel range.
@@ -586,6 +636,8 @@ async function roll() {
       log(`Pool: ${pool.length} specie. Raccolgo le checklist della zona e della provincia…`);
       const fr = regions.length ? await sampleZone(center, r, regions, new Set(hsIn), cfg.sample) : { n: 0, counts: {}, sets: [], locs: 0, median: 0, days: 0, rn: 0, rcounts: {} };
       log(`Campione: ${fr.n} checklist complete nella zona (${fr.locs} località), ${fr.rn} in provincia, ultimi ${fr.days} giorni.`);
+      const rare = await findRarity(center, r);
+      if (rare) log(`Rarità nella zona: ${rare.n}.`, 'ok');
       const P = pool.length;
       const acc = accumulation(fr.sets, D.k, D.q);
       let N = acc ?? Math.round(P * rand(D.lo, D.hi));
@@ -597,8 +649,8 @@ async function roll() {
         ref: byDist[0] ? { name: byDist[0].h.locName, d: r1(byDist[0].d) } : null,
         area: { k: 'r', lab: `Zona di ${it(r)} km di raggio`, r, m: 1 },
         mult: D.m, allBonus: D.all, bench: acc != null ? { k: D.k, q: D.qLab } : null,
-        N, P, pool, fr,
-        targets: pickTargets(pool, fr, cfg.diff), start: null, end: null, cls: []
+        N, P, pool, fr, rare,
+        targets: pickTargets(pool, fr, cfg.diff, rare ? [rare.c] : []), start: null, end: null, cls: []
       };
       save();
       log('Sfida pronta.', 'ok');
@@ -692,14 +744,16 @@ function score() {
   const base = Math.round(100 * Math.min(S / N, 1));
   const extra = S > N ? (S - N) * 5 : 0;
   const poolSet = new Set(C.pool.map(p => p.c));
+  if (C.rare) poolSet.add(C.rare.c);
   const out = [...sp].filter(x => !poolSet.has(x));
   const tg = C.targets.map(t => ({ ...t, hit: sp.has(t.c) }));
   const all = tg.length > 0 && tg.every(t => t.hit);
   const allPts = all ? (C.allBonus ?? 25) : 0;
   const tPts = tg.filter(t => t.hit).reduce((a, t) => a + t.pts, 0) + allPts;
+  const rareHit = !!(C.rare && sp.has(C.rare.c)), rarePts = rareHit ? C.rare.pts : 0;
   const mult = C.mult ?? Math.round(C.area.m * OLD_M[C.diff] * 100) / 100;
-  const raw = base + extra + out.length * 3 + tPts;
-  return { sp, S, N, base, extra, out, tg, all, allPts, tPts, mult, raw, total: Math.round(raw * mult) };
+  const raw = base + extra + out.length * 3 + tPts + rarePts;
+  return { sp, S, N, base, extra, out, tg, all, allPts, tPts, rareHit, rarePts, mult, raw, total: Math.round(raw * mult) };
 }
 
 /* ---------- map ---------- */
@@ -736,6 +790,7 @@ function save() { LS.set('challenge', C); }
 const zoneName = () => C.area.r ? `zona di ${it(C.area.r)} km` + (C.ref ? ` vicino a ${C.ref.name}` : '') : (C.hotspot ? C.hotspot.name : '');
 function freqText(t) {
   if (t.f == null) return 'frequenza non disponibile (poche checklist complete)';
+  if (t.exact === false) return `nessuna specie nella fascia prevista: scelta la più vicina · frequenza stimata ${Math.round(t.f * 100)}%`;
   const parts = [`in ${t.k} di ${C.fr.n} checklist della zona`];
   if (C.fr.rn) parts.push(`${t.rk ?? 0} di ${C.fr.rn} in provincia`);
   parts.push(`frequenza stimata ${t.f < .01 ? '<1' : Math.round(t.f * 100)}%`);
@@ -744,7 +799,7 @@ function freqText(t) {
 function updatePreview() {
   const diff = document.querySelector('input[name=diff]:checked').value, travel = +$('#travel').value;
   const [a, b] = radiusRange(travel, diff), D = DIFF[diff];
-  $('#zonePrev').textContent = `Con questa scelta: zona di ${it(a)}–${it(b)} km di raggio, target ${tierLab[tierOf(D.band[0])].toLowerCase()}, moltiplicatore ×${it(D.m)}.`;
+  $('#zonePrev').textContent = `Con questa scelta: zona di ${it(a)}–${it(b)} km di raggio, target presenti in ${pctTxt(D.tb[2][0])}–${pctTxt(D.tb[0][1])}% delle checklist, moltiplicatore ×${it(D.m)}.`;
 }
 
 function renderChallenge() {
@@ -764,6 +819,16 @@ function renderChallenge() {
   const sc = C.phase !== 'rolled' ? score() : null;
   const tg = [...C.targets].sort((a, b) => a.pts - b.pts);
   $('#chTargets').innerHTML = tg.map(t => `<li class="${t.tier}${sc && sc.sp.has(t.c) ? ' hit' : ''}"><span class="nm">${sc && sc.sp.has(t.c) ? '✓ ' : ''}${esc(t.n)}</span><span class="pt">+${t.pts}</span><span class="sc">${esc(t.s)}</span><span class="fq">${esc(t.lab)} · ${esc(freqText(t))}</span></li>`).join('');
+  const R = C.rare, rb = $('#rareBox');
+  rb.classList.toggle('hide', !R);
+  if (R) {
+    const d = parseLocal(R.last), hit = sc && sc.rareHit;
+    rb.classList.toggle('hit', !!hit);
+    $('#rareName').textContent = (hit ? '✓ ' : '') + R.n;
+    $('#rareSci').textContent = R.s;
+    $('#rarePts').textContent = '+' + R.pts;
+    $('#rareInfo').textContent = `Segnalata su eBird come rara per la zona e il periodo, osservazione convalidata${R.reviewed ? ' da un revisore' : ''}. Ultima segnalazione ${d ? `il ${pad(d.getDate())}/${pad(d.getMonth() + 1)}` : 'recente'} a ${it(R.dist)} km dal centro${R.loc ? ` (${R.loc})` : ''}. Potrebbe essersi spostata: è un bonus, non un obbligo.`;
+  }
   $('#chActions').classList.toggle('hide', C.phase !== 'rolled');
 }
 
@@ -773,7 +838,7 @@ function renderActive() {
   $('#actWindow').textContent = `Finestra: dal ${fmtDT(s)} al ${fmtDT(e)}`;
   $('#actS').textContent = sc.S; $('#actN').textContent = C.N;
   $('#actBar').style.width = Math.min(100, 100 * sc.S / C.N) + '%';
-  $('#actScore').textContent = `Punteggio attuale: ${sc.total} (target presi ${sc.tg.filter(t => t.hit).length}/${sc.tg.length}, moltiplicatore ×${it(sc.mult)})`;
+  $('#actScore').textContent = `Punteggio attuale: ${sc.total} (target presi ${sc.tg.filter(t => t.hit).length}/${sc.tg.length}${C.rare ? (sc.rareHit ? ', rarità presa' : ', rarità da trovare') : ''}, moltiplicatore ×${it(sc.mult)})`;
   $('#clList').innerHTML = C.cls.map((c, i) => `<li><div class="top"><a href="https://ebird.org/checklist/${encodeURIComponent(c.id)}" target="_blank" rel="noopener"><strong>${esc(c.id)}</strong></a><span class="${c.ok ? (c.unv && !c.inc ? 'warn' : 'ok') : 'bad'}">${c.ok ? (c.unv ? 'da confermare' : 'valida') : 'non valida'} · ${c.sp.length} specie</span></div>
     <div class="hint" style="margin:0">${esc(c.dt)}${c.place ? ' · ' + esc(c.place) : ''}${c.dist != null ? ' · ' + esc(it(c.dist)) + ' km dal centro' : ''}${c.user ? ' · ' + esc(c.user) : ''}</div>
     ${c.iss.length ? `<div class="iss ${c.ok ? 'warn' : 'bad'}">${c.iss.map(esc).join(' · ')}</div>` : ''}
@@ -796,7 +861,7 @@ function tickTimer() {
 function resultText() {
   const r = score();
   return [`Capreolus Checklist Challenge · ${zoneName()}`, `Difficoltà ${DIFF[C.diff].lab.toLowerCase()} · obiettivo ${r.N} specie · trovate ${r.S}`,
-    'Target: ' + r.tg.map(t => `${t.hit ? '✓' : '✗'} ${t.n}`).join(', '), `Punteggio: ${r.total}`,
+    'Target: ' + r.tg.map(t => `${t.hit ? '✓' : '✗'} ${t.n}`).join(', ') + (C.rare ? ` · rarità: ${r.rareHit ? '★' : '✗'} ${C.rare.n}` : ''), `Punteggio: ${r.total}`,
     'Checklist: ' + C.cls.filter(x => x.ok && x.inc).map(x => 'ebird.org/checklist/' + x.id).join(' '), 'Dati: eBird.org'].join('\n');
 }
 
@@ -810,6 +875,7 @@ function renderResult() {
     ['Oltre l\'obiettivo' + (r.extra ? ` (${r.S - r.N} specie)` : ''), r.extra],
     ...r.tg.map(t => [`${t.hit ? '✓' : '✗'} ${t.n} (${t.lab.toLowerCase()})`, t.hit ? t.pts : 0]),
     ['Tutti e 3 i target', r.allPts],
+    ...(C.rare ? [[`${r.rareHit ? '★' : '✗'} ${C.rare.n} (rarità)`, r.rarePts]] : []),
     [`Fuori pool (${r.out.length})` + (r.out.length ? ': ' + r.out.map(spName).join(', ') : ''), r.out.length * 3],
     ['Totale grezzo', r.raw],
     [`Moltiplicatore difficoltà`, '×' + it(r.mult)]
@@ -884,7 +950,7 @@ $('#locBtn').addEventListener('click', () => {
 });
 $('#rollBtn').addEventListener('click', roll);
 $('#rerollBtn').addEventListener('click', () => { stopWatch(); roll(); });
-$('#rerollTg').addEventListener('click', () => { C.targets = pickTargets(C.pool, C.fr, C.diff); save(); renderChallenge(); });
+$('#rerollTg').addEventListener('click', () => { C.targets = pickTargets(C.pool, C.fr, C.diff, C.rare ? [C.rare.c] : []); save(); renderChallenge(); });
 $('#startBtn').addEventListener('click', () => { const s = new Date(); C.start = s.toISOString(); C.end = new Date(s.getTime() + 864e5).toISOString(); C.phase = 'active'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 $('#clBtn').addEventListener('click', () => addIds(idsIn($('#clIn').value)));
 $('#clList').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { C.cls.splice(+d.dataset.del, 1); save(); renderActive(); } });
