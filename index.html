@@ -1167,20 +1167,22 @@ async function renderDex() {
   $('#dexIntro').textContent = mode === 'life'
     ? 'Le specie che hai visto nell\'area scelta, su tutte quelle segnalate su eBird da sempre lì. Quelle viste altrove sono più in basso, divise per paese. Tocca una specie sbloccata per aprire la sua scheda su eBird.'
     : 'Le specie trovate nelle sfide nell\'area scelta si sbloccano qui; le altre, tra tutte quelle segnalate su eBird da sempre lì, restano oscurate finché non le trovi. Tocca una specie sbloccata per aprire la sua scheda su eBird.';
-  dexData = { found, uni: [], name: '', code };
+  const D = dexData = { found, uni: [], name: '', code };
+  const stale = () => dexData !== D;
   dexShow = DEX_PAGE;
   drawWhere(found, code);
   if (world) {
-    dexData.name = 'tutto il mondo';
+    D.name = 'tutto il mondo';
     if (key) {
       const had = LS.get('world', null);
       $('#dexProg').textContent = had ? 'Carico…' : 'Scarico l\'elenco di tutte le specie del mondo (solo la prima volta)…';
       try {
         await loadTax(Object.keys(found));
         const W = await loadWorld();
-        if (W) dexData.uni = W.codes;
+        if (W) D.uni = W.codes;
       } catch (e) { $('#dexProg').textContent = e.message; }
     }
+    if (stale()) return;
     drawDex();
     loadPhotos(Object.keys(found));
     return;
@@ -1195,10 +1197,11 @@ async function renderDex() {
   try {
     const U = await loadUniverse(code);
     await loadTax([...U.codes, ...Object.keys(found)]);
-    dexData.uni = U.codes.filter(c => !tax[c] || tax[c].c === 'species');
-    drawWhere(found, code);
-    dexData.name = /^[A-Z]{2}$/.test(code) ? ccName(code) : U.name;
-  } catch (e) { $('#dexProg').textContent = e.message; }
+    D.uni = U.codes.filter(c => !tax[c] || tax[c].c === 'species');
+    if (!stale()) drawWhere(found, code);
+    D.name = /^[A-Z]{2}$/.test(code) ? ccName(code) : U.name;
+  } catch (e) { if (!stale()) $('#dexProg').textContent = e.message; }
+  if (stale()) return;
   drawDex();
   loadPhotos(Object.keys(found));
 }
@@ -1565,9 +1568,9 @@ async function importLife(file) {
       if (!re) return -1;
       let best = -1, bs = .6;
       head.forEach((h, j) => { if (skip.includes(j)) return; const sc = share(j, re); if (sc > bs + 1e-9) { bs = sc; best = j; } });
-      return best;
+      return best >= 0 ? best : i;
     };
-    const BIN = /^[A-Z][a-z]+ [a-z]+(\s|$|\/)/, DAY = /^\d{4}-\d{2}-\d{2}/, REG = /^[A-Z]{2}(-[A-Z0-9]{1,3}){0,2}$/;
+    const BIN = /^[A-Z][a-z]+ [a-z-]+(\s|$|\/)/, DAY = /^\d{4}-\d{2}-\d{2}/, REG = /^[A-Z]{2}(-[A-Z0-9]{1,3}){0,2}$/;
     const iS = col(/scientific|scientifico|scientifique|científico|cientifico|wissenschaft|naukowa/, BIN);
     const iN = col(/common|comune|commun|común|comun|vernac|deutsch/, null);
     const iD = col(/^(date|data|fecha|datum|date de)/, DAY);
