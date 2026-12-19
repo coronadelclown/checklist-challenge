@@ -290,6 +290,14 @@ summary.dxsec{cursor:pointer;font-family:var(--hd);font-weight:600;margin:16px 0
 #dexMore{grid-column:1/-1;margin-top:4px}
 .dxh{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sand);font:inherit;font-weight:800;color:inherit;cursor:pointer;text-align:left}
 .dxh small{font-weight:700;opacity:.7;white-space:nowrap}
+.grp{margin-top:14px}
+.grp > summary{list-style:none;position:sticky;top:0;z-index:3;margin:0;box-shadow:0 2px 6px rgba(43,42,37,.06)}
+.grp > summary::-webkit-details-marker{display:none}
+.grp > summary .nm{flex:1;min-width:0}
+.grp > summary .nm::before{content:'▸';display:inline-block;margin-right:8px;transition:transform .15s}
+.grp[open] > summary .nm::before{transform:rotate(90deg)}
+.grp .go{flex:none;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:800;color:inherit;cursor:pointer}
+.grp.locked > summary{background:var(--bg)}
 .dxh + .dexg{margin-top:8px}
 .dx .no{align-self:flex-start;font-size:11px;font-weight:700;opacity:.7}
 .dx svg{width:44px;height:44px}
@@ -326,7 +334,7 @@ summary.dxsec{cursor:pointer;font-family:var(--hd);font-weight:600;margin:16px 0
     </div>
     <p class="hint" id="lifeMsg" aria-live="polite"></p>
   </div>
-  <details id="dexWhereBox" class="hide" open><summary class="dxsec" id="dexWhereT">Dove le hai viste</summary><div class="where" id="dexWhere"></div></details>
+  <details id="dexWhereBox" class="hide"><summary class="dxsec" id="dexWhereT">Dove le hai viste</summary><div class="where" id="dexWhere"></div></details>
   <div class="row" style="margin-top:10px">
     <select id="dexLvl" aria-label="Area della collezione"><option value="sub1" selected>La mia regione</option><option value="country">Il mio paese</option><option value="world">Tutto il mondo</option></select>
     <input id="dexQ" type="text" placeholder="Cerca tra le trovate" aria-label="Cerca tra le specie trovate">
@@ -338,7 +346,7 @@ summary.dxsec{cursor:pointer;font-family:var(--hd);font-weight:600;margin:16px 0
   </div>
   <p id="dexProg"></p>
   <div class="prog"><i id="dexBar"></i></div>
-  <div class="dexg" id="dexGrid"></div>
+  <div id="dexGrid"></div>
   <div id="dexOut"></div>
   <h3 style="font-size:21px;margin-top:20px">Le tue sfide</h3>
   <ul class="cl" id="histList"></ul>
@@ -1079,10 +1087,19 @@ const dexHome = () => (C && C.regions && C.regions[0]) || LS.get('lastReg', '') 
 const ccName = cc => { try { return new Intl.DisplayNames(['it'], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; } };
 const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(ch => 127397 + ch.charCodeAt(0))) : '';
 const inScope = (k, X) => k === X || k.startsWith(X + '-');
+const subName = k => { const m = LS.get('sub1_' + k.split('-')[0], null); return (m && m.n && m.n[k]) || ((LS.get('dexU_' + k, null) || {}).name || '').replace(/,\s*[A-Z]{2}$/, '') || k; };
+async function loadSubNames(cc) {
+  const m = LS.get('sub1_' + cc, null);
+  if (m && Date.now() - m.t < 90 * 864e5) return;
+  const list = await api('ref/region/list/subnational1/' + cc);
+  const n = {};
+  for (const r of list || []) n[r.code] = r.name;
+  LS.set('sub1_' + cc, { t: Date.now(), n });
+}
 function dexRegion() {
   const lvl = $('#dexLvl').value;
   if (lvl === 'world') return 'world';
-  if (lvl.startsWith('cc:')) return lvl.slice(3);
+  if (lvl.startsWith('cc:') || lvl.startsWith('rg:')) return lvl.slice(3);
   const home = dexHome();
   if (!home) return lvl === 'country' ? 'IT' : '';
   const parts = home.split('-');
@@ -1095,7 +1112,9 @@ function fillDexLvl(found) {
   const opts = [['sub1', 'La mia regione'], ['country', `Il mio paese (${ccName(homeCc)})`]]
     .concat(Object.entries(n).sort((a, b) => b[1] - a[1] || ccName(a[0]).localeCompare(ccName(b[0]))).map(([cc, k]) => ['cc:' + cc, `${flag(cc)} ${ccName(cc)} (${k === 1 ? '1 specie' : k + ' specie'})`]))
     .concat([['world', 'Tutto il mondo']]);
-  const want = LS.get('dexLvl', 'sub1'), html = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  const want = LS.get('dexLvl', 'sub1');
+  if (want.startsWith('rg:')) opts.splice(2, 0, [want, subName(want.slice(3))]);
+  const html = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
   const sel = $('#dexLvl');
   if (sel.dataset.h !== html) { sel.innerHTML = html; sel.dataset.h = html; }
   sel.value = opts.some(o => o[0] === want) ? want : 'sub1';
@@ -1172,6 +1191,7 @@ async function renderDex() {
     return;
   }
   $('#dexProg').textContent = 'Carico le specie della zona…';
+  try { await loadSubNames(code.split('-')[0]); } catch (e) { if (fatal(e)) throw e; }
   try {
     const U = await loadUniverse(code);
     await loadTax([...U.codes, ...Object.keys(found)]);
@@ -1184,6 +1204,7 @@ async function renderDex() {
 }
 const DEX_PAGE = 400;
 let dexShow = DEX_PAGE;
+const dexClosed = new Set();
 function uniSize(code) {
   if (code === 'world') { const w = LS.get('world', null); return w ? w.codes.length : 0; }
   const u = LS.get('dexU_' + code, null);
@@ -1245,32 +1266,57 @@ function drawDex() {
     const im = imgCache[c] && imgCache[c].u ? imgCache[c] : null;
     return `<a class="dx on${F.live ? ' new' : ''}" href="https://ebird.org/species/${encodeURIComponent(c)}" target="_blank" rel="noopener"${F.loc ? ` title="${esc(F.loc)}"` : ''}><span class="no">${esc(label)}</span>${im ? `<img src="${esc(im.u)}" alt="${esc(spName(c))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : birdSvg(true)}<b>${esc(spName(c))}</b><i>${esc(spSci(c))}</i><small>${F.live ? 'appena trovata' : date ? 'dal ' + fmt(date) : ''}${F.n > 1 ? ` · ${F.n} sfide` : ''}</small>${loc || flags ? `<small class="lc"${loc ? ` title="${esc(loc)}"` : ''}>${flags ? esc(flags) + (loc ? ' ' : '') : ''}${esc(loc || '')}</small>` : ''}${im ? `<small class="cr" title="${esc(`Foto: ${im.a || 'Wikimedia Commons'}${im.l ? ', ' + im.l : ''} (Wikipedia: ${im.w || ''})`)}">© ${esc(im.a || 'Wikimedia Commons')}${im.l ? ' · ' + esc(im.l) : ''}</small>` : ''}</a>`;
   };
-  const offCard = (c, i) => (f === 'on' || q) ? '' : `<div class="dx off"><span class="no">#${String(i + 1).padStart(3, '0')}</span>${birdSvg(false)}<b>???</b><small>${esc(famOf(c))}</small></div>`;
-  const dig = Math.max(3, String(uni.length).length), no = i => '#' + String(i + 1).padStart(dig, '0');
-  const ccsOf = c => [...new Set(keysOf(c).sort((a, b) => String(found[c].rs[a]).localeCompare(String(found[c].rs[b]))).map(k => k.split('-')[0]))].map(flag).join('');
-  let items;
-  if (world && !uni.length) items = all.sort(byOrder).map((c, i) => { const x = firstIn(c); return onCard(c, no(i), x.d, x.l, ccsOf(c)); });
-  else items = uni.map((c, i) => seenHere.has(c) ? (() => { const x = firstIn(c); return onCard(c, no(i), x.d, x.l, world ? ccsOf(c) : ''); })() : offCard(c, i))
-    .concat(extra.map(c => { const x = firstIn(c); return onCard(c, 'fuori elenco', x.d, x.l, world ? ccsOf(c) : ''); }));
-  items = items.filter(Boolean);
-  const more = items.length - dexShow;
-  $('#dexGrid').innerHTML = items.slice(0, dexShow).join('') + (more > 0 ? `<button class="btn" id="dexMore">Mostra altre ${Math.min(DEX_PAGE, more)} · ne restano ${more.toLocaleString('it-IT')}</button>` : '');
-  // Species seen only outside the chosen area, grouped by the country of their first record there.
+  const offCard = c => (f === 'on' || q) ? '' : `<div class="dx off"><span class="no">${no(c)}</span>${birdSvg(false)}<b>???</b><small>${esc(famOf(c))}</small></div>`;
+  const dig = Math.max(3, String(uni.length).length), idx = new Map(uni.map((c, i) => [c, i]));
+  const no = c => idx.has(c) ? '#' + String(idx.get(c) + 1).padStart(dig, '0') : 'fuori elenco';
+  const homeCc = dexHome().split('-')[0] || 'IT', homeSub = dexHome().split('-').slice(0, 2).join('-');
+  // Group species by country (depth 1) or region (depth 2): a species seen in several places goes in each group.
+  const groupBy = (list, keyOf) => {
+    const g = {};
+    for (const c of list) {
+      const ks = new Set(keysOf(c).map(keyOf).filter(Boolean));
+      if (!ks.size) ks.add('?');
+      for (const k of ks) (g[k] = g[k] || []).push(c);
+    }
+    const rank = k => k === '?' ? 9 : (k === homeCc || k === homeSub) ? 0 : k.includes('-') ? 1 : 2;
+    return Object.entries(g).sort((a, b) => rank(a[0]) - rank(b[0]) || b[1].length - a[1].length || gName(a[0]).localeCompare(gName(b[0])));
+  };
+  const gName = k => k === '?' ? 'Area non indicata' : k.includes('-') ? subName(k) : `${flag(k)} ${ccName(k)}`;
+  const gOpen = k => k === '?' ? '' : k.includes('-') ? (k === homeSub ? 'sub1' : 'rg:' + k) : (k === homeCc ? 'country' : 'cc:' + k);
+  const block = (k, list, sub) => {
+    const cards = list.sort(byOrder).map(c => { const x = firstIn(c, kk => k !== '?' && inScope(kk, k)); return onCard(c, no(c), x.d, x.l); }).join('');
+    if (!cards) return '';
+    const tot = k !== '?' && k !== code ? uniSize(k) : 0, v = k === code ? '' : gOpen(k);
+    return `<details class="grp" data-k="${esc(k)}"${dexClosed.has(k) ? '' : ' open'}><summary class="dxh"><span class="nm">${esc(gName(k))}${sub ? ` <small>${esc(sub)}</small>` : ''}</span><small>${list.length === 1 ? '1 specie' : list.length + ' specie'}${tot ? ' su ' + tot.toLocaleString('it-IT') : ''}</small>${v ? `<button class="go" data-v="${esc(v)}">Apri ›</button>` : ''}</summary><div class="dexg">${cards}</div></details>`;
+  };
+  const lockedBlock = (list, label) => {
+    const cards = list.map(c => offCard(c)).filter(Boolean), more = cards.length - dexShow;
+    if (!cards.length) return '';
+    return `<details class="grp locked" data-k="__locked"${dexClosed.has('__locked') ? '' : ' open'}><summary class="dxh"><span class="nm">${esc(label)}</span><small>${cards.length.toLocaleString('it-IT')} specie</small></summary><div class="dexg">${cards.slice(0, dexShow).join('')}${more > 0 ? `<button class="btn" id="dexMore">Mostra altre ${Math.min(DEX_PAGE, more)} · ne restano ${more.toLocaleString('it-IT')}</button>` : ''}</div></details>`;
+  };
+  const top = world || !code, depth = top ? 1 : code.split('-').length + 1;
+  let grid = '';
+  if (depth <= 2) {
+    // World → one group per country; a country → one group per region. Locked species follow in their own block.
+    const seenList = [...seenHere];
+    grid = groupBy(seenList, k => (top || inScope(k, code)) ? k.split('-').slice(0, depth).join('-') : '').map(([k, list]) => block(k, list)).join('');
+    if (!grid && f !== 'off' && seenList.length && q) grid = '<p class="hint">Nessuna specie trovata con questa ricerca.</p>';
+    grid += lockedBlock(uni.filter(c => !seenHere.has(c)), world ? 'Ancora da scoprire nel mondo' : `Ancora da scoprire in ${name}`);
+  } else {
+    // A region: the classic collection, numbered, with the locked species in place.
+    const items = uni.map((c, i) => seenHere.has(c) ? (() => { const x = firstIn(c); return onCard(c, no(c), x.d, x.l); })() : offCard(c))
+      .concat(extra.sort(byOrder).map(c => { const x = firstIn(c); return onCard(c, 'fuori elenco', x.d, x.l); })).filter(Boolean);
+    const more = items.length - dexShow;
+    grid = `<div class="dexg">${items.slice(0, dexShow).join('')}${more > 0 ? `<button class="btn" id="dexMore">Mostra altre ${Math.min(DEX_PAGE, more)} · ne restano ${more.toLocaleString('it-IT')}</button>` : ''}</div>`;
+  }
+  $('#dexGrid').innerHTML = grid;
+  // Species never seen in the chosen area: other regions of the same country one by one, other countries one by one.
   let out = '';
   if (!world && away.length && f !== 'off') {
-    const homeCc = code.split('-')[0], groups = {};
-    for (const c of away) {
-      const ks = keysOf(c).sort((a, b) => String(found[c].rs[a]).localeCompare(String(found[c].rs[b])));
-      const cc = (ks[0] || '').split('-')[0] || '?';
-      (groups[cc] = groups[cc] || []).push([c, ks[0] || '']);
-    }
-    const blocks = Object.entries(groups).sort((a, b) => (a[0] === homeCc ? -1 : b[0] === homeCc ? 1 : b[1].length - a[1].length)).map(([cc, list]) => {
-      const cards = list.sort((a, b) => byOrder(a[0], b[0])).map(([c, k]) => { const x = firstIn(c, kk => kk === k); return onCard(c, flag(cc) || cc, x.d, x.l); }).join('');
-      if (!cards) return '';
-      const lab = cc === '?' ? 'Area non indicata' : `${flag(cc)} ${ccName(cc)}${cc === homeCc ? ' · altre regioni' : ''}`;
-      return `<button class="dxh" data-cc="${esc(cc)}"${cc === '?' ? ' disabled' : ''}><span>${esc(lab)}</span><small>${list.length === 1 ? '1 specie' : list.length + ' specie'}${cc === '?' ? '' : ' ›'}</small></button><div class="dexg">${cards}</div>`;
-    }).join('');
-    if (blocks) out = `<h3 class="dxsec">${dexMode() === 'life' ? 'Viste' : 'Trovate'} fuori da ${esc(name || 'quest\'area')}</h3><p class="hint" style="margin-top:0">Divise per il paese in cui le hai viste la prima volta. Tocca un paese per aprire il suo Capreodex.</p>` + blocks;
+    const cc0 = code.split('-')[0], regional = code.includes('-');
+    const blocks = groupBy(away, k => k.split('-')[0] === cc0 ? (regional ? k.split('-').slice(0, 2).join('-') : '') : k.split('-')[0])
+      .map(([k, list]) => block(k, list, k.includes('-') && regional ? ccName(cc0) : '')).join('');
+    if (blocks) out = `<h3 class="dxsec">${dexMode() === 'life' ? 'Viste' : 'Trovate'} fuori da ${esc(name || 'quest\'area')} · ${away.length === 1 ? '1 specie' : away.length + ' specie'}</h3><p class="hint" style="margin-top:0">Divise per regione o paese: una specie vista in più posti compare in ognuno, ma si conta una volta sola. "Apri" porta alla collezione di quel posto.</p>` + blocks;
   }
   $('#dexOut').innerHTML = out;
   $('#histList').innerHTML = hist.length ? hist.map(h => `<li><div class="top"><strong>${esc(h.zone)}</strong><span>${esc(h.score)} punti</span></div><div class="hint" style="margin:0">${esc(fmt(h.date))} · ${esc(DIFF[h.diff]?.lab || h.diff)} · ${esc(h.S)} specie su ${esc(h.N)}</div></li>`).join('') : '<li class="hint">Nessuna sfida conclusa per ora.</li>';
@@ -1696,14 +1742,21 @@ $('#dexGrid').addEventListener('click', e => {
   dexShow += DEX_PAGE;
   drawDex();
 });
-$('#dexOut').addEventListener('click', e => {
-  const b = e.target.closest('button[data-cc]');
-  if (!b || b.disabled) return;
-  const cc = b.dataset.cc;
-  LS.set('dexLvl', cc === (dexHome().split('-')[0] || 'IT') ? 'country' : 'cc:' + cc);
-  renderDex();
-  $('#dexLvl').scrollIntoView({ behavior: 'smooth', block: 'center' });
-});
+for (const id of ['#dexGrid', '#dexOut']) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('.go[data-v]');
+    if (!b) return;
+    e.preventDefault();
+    LS.set('dexLvl', b.dataset.v);
+    renderDex();
+    $('#dexLvl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $(id).addEventListener('toggle', e => {
+    const d = e.target;
+    if (!d.classList || !d.classList.contains('grp')) return;
+    if (d.open) dexClosed.delete(d.dataset.k); else dexClosed.add(d.dataset.k);
+  }, true);
+}
 $('#dexQ').addEventListener('input', () => { dexShow = DEX_PAGE; drawDex(); });
 document.querySelectorAll('input[name=dexMode]').forEach(el => el.addEventListener('change', () => { LS.set('dexMode', dexMode()); renderDex(); }));
 $('#lifeFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importLife(f); e.target.value = ''; });
