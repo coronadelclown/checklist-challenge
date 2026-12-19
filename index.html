@@ -129,6 +129,26 @@ body:not(.ph-active) #statusBar{display:none}
 .status .prog{grid-column:1/-1;margin:8px 0 0;height:8px;background:color-mix(in srgb,var(--card) 70%,transparent)}
 #actBox > .card{margin-top:12px}
 #actBox{margin-top:0}
+/* grade */
+.scorerow{display:flex;align-items:center;gap:18px}
+.grade{flex:none;width:96px;height:96px;border-radius:50%;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:var(--gc);color:#fff;font-family:var(--hd);font-weight:600;font-size:48px;line-height:1;box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--gc)}
+.grade[data-plus]{background:linear-gradient(135deg,#e0b04a,#b8322a)}
+.grade small{font-family:Nunito,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.grade.mini{width:auto;height:auto;padding:2px 9px;border-radius:999px;font-size:15px;box-shadow:none;flex-direction:row;vertical-align:1px}
+.grade.mini small{display:none}
+#histList .hdel{margin-top:8px}
+.btn.warn{background:var(--bad);border-color:var(--bad);color:#fff}
+/* levels */
+.lvbox{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 14px;border-radius:18px;background:var(--sand);border:1px solid var(--line)}
+.lvbox #lvIcon svg{display:block}
+.lvt{flex:1;min-width:0}
+.lvt small{display:block;color:var(--mut);font-weight:700;font-size:13px}
+.lvt b{display:block;font-family:var(--hd);font-weight:600;font-size:26px;line-height:1.1}
+.prog.thin{height:7px;margin:6px 0 4px}
+.lvrow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.lvrow svg{flex:none}
+.lvrow b{min-width:104px}
+.lvrow span{color:var(--mut);font-size:14px}
 /* capreodex */
 #dexBox{margin-top:16px}
 .chiprow{display:flex;gap:8px;overflow-x:auto;margin:12px -18px 0;padding:2px 18px 6px;scroll-snap-type:x proximity;scrollbar-width:none}
@@ -266,7 +286,7 @@ textarea{min-height:90px;resize:vertical}
 </style>
 <section id="resBox" class="card hide">
   <h2 id="resTitle">Risultato</h2>
-  <div class="score" id="resScore">0</div>
+  <div class="scorerow"><div class="score" id="resScore">0</div><div id="resGrade"></div></div>
   <p id="resLine" style="margin:6px 0 0;font-weight:700"></p>
   <img id="cardImg" class="hide" alt="Card del risultato da condividere">
   <div class="row" style="margin-top:14px"><button class="btn pri" id="copyBtn">Condividi la card</button><a class="btn hide" id="cardDl" download="capreolus-checklist-challenge.png">Scarica l'immagine</a></div>
@@ -388,6 +408,17 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
     <select id="dexLvl" class="hide" aria-hidden="true" tabindex="-1"><option value="sub1" selected>La mia regione</option><option value="country">Il mio paese</option><option value="world">Tutto il mondo</option></select>
     <p id="dexProg"></p>
     <div class="prog"><i id="dexBar"></i></div>
+    <div class="lvbox hide" id="lvBox">
+      <span id="lvIcon"></span>
+      <div class="lvt"><small id="lvScope"></small><b id="lvName"></b><div class="prog thin"><i id="lvBar"></i></div><small id="lvNext"></small></div>
+    </div>
+    <button class="btn dark" id="dexCardBtn" style="width:100%;margin-top:12px">Crea la scheda riassuntiva</button>
+    <div id="dexCardOut" class="hide">
+      <img id="dexCardImg" alt="Scheda riassuntiva del Capreodex" style="display:block;width:100%;max-width:340px;margin:12px auto 0;border-radius:16px;box-shadow:0 6px 22px rgba(60,45,20,.18)">
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="dexCardShare">Condividi</button><a class="btn" id="dexCardDl" download="capreodex.png">Scarica</a></div>
+    </div>
+    <p class="hint" id="dexCardMsg" aria-live="polite"></p>
+    <details class="adv"><summary>Come funzionano i livelli</summary><p class="hint">In una regione o in un paese il livello dipende dalla quota di specie che hai visto, su tutte quelle segnalate lì su eBird da sempre. Nel mondo conta il numero di specie.</p><div id="lvList"></div></details>
     <div class="dexctl">
       <input id="dexQ" type="search" placeholder="Cerca tra le trovate" aria-label="Cerca tra le specie trovate">
       <div class="seg sm" role="radiogroup" aria-label="Filtro">
@@ -441,7 +472,10 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
 
 <section class="card">
   <h2>Le tue sfide</h2>
+  <p class="hint" style="margin-top:0">Eliminando una sfida spariscono anche le specie che aveva sbloccato nel Capreodex "Dalle sfide", se non le hai trovate in altre sfide.</p>
   <ul class="cl" id="histList"></ul>
+  <button class="btn sm hide" id="histClear" style="margin-top:10px">Elimina tutte le sfide</button>
+  <p class="hint" id="histMsg" aria-live="polite"></p>
 </section>
 
 <details class="rules">
@@ -470,8 +504,10 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
     <tr><td>Tutti e 3 i target</td><td>+15 facile, +25 media, +40 difficile</td></tr>
     <tr><td>Fuori pool</td><td>+3 per ogni specie non segnalata nella zona negli ultimi 30 giorni</td></tr>
   </table>
+  <p><strong>Il voto.</strong> Alla fine ogni sfida riceve un voto, calcolato sul totale grezzo (prima del moltiplicatore, perché la difficoltà è già nella sfida): D sotto 50 punti, C da 50, B da 80, A da 100, S da 150, S+ da 200. A, S e S+ richiedono di aver raggiunto l'obiettivo di specie: senza obiettivo il voto massimo è B. Per esempio obiettivo + target difficile vale S; obiettivo + tutti e tre i target vale S+.</p>
   <p><strong>Sfide condivise.</strong> "Condividi la sfida" crea un link con zona, obiettivo, target e codice sfida. Chi lo apre gioca la stessa identica sfida nelle sue 24 ore. Per una sfida della settimana basta crearne una e pubblicare il link.</p>
   <p><strong>Capreodex.</strong> Ha due collezioni: "Dalle sfide", con le specie trovate giocando, e "La mia lista eBird", con le specie che hai già su eBird, importate dal file ufficiale "Download My Data". Il file resta sul telefono: la app ne legge solo nomi scientifici, date e località. Le foto delle specie sbloccate vengono da Wikipedia e Wikimedia Commons, solo con licenza libera, con autore e licenza sotto ogni foto. Le specie da scoprire sono tutte quelle segnalate su eBird da sempre, nella tua regione o in tutto il tuo paese (a scelta), e restano oscurate con la sola famiglia come indizio. Una specie trovata apre la sua scheda su eBird.</p>
+  <p><strong>I livelli del Capreodex.</strong> Sette livelli: Principiante, Novizio, Osservatore, Birdwatcher, Esperto, Naturalista, Ornitologo. In una regione o in un paese dipendono dalla quota di specie viste su tutte quelle segnalate lì su eBird da sempre (5%, 10%, 20%, 30%, 45%, 60%); nel mondo dal numero di specie (25, 50, 100, 250, 500, 1.000). "Crea la scheda riassuntiva" fa un'immagine con il totale e il livello nella regione, nel paese e nel mondo.</p>
   <p><strong>La verifica.</strong> Condividi la checklist dall'app eBird o incolla il link: la app controlla su eBird data e ora (dentro le 24 ore) e distanza dal centro della zona, e conta le specie in modo univoco su tutte le checklist. Le checklist in luoghi personali vengono localizzate tramite il feed giornaliero della provincia; se eBird non restituisce le coordinate restano "da confermare" e decidi tu se includerle.</p>
 </details>
 
@@ -491,7 +527,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
 
 <nav class="bnav" aria-label="Sezioni">
   <a href="#" data-v="game" class="on"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg><span>Sfida</span></a>
-  <a href="#dex" data-v="dex"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5c2.6-1.3 5.3-1.3 8 0v14c-2.7-1.3-5.4-1.3-8 0z"/><path d="M12 5.5c2.7-1.3 5.4-1.3 8 0v14c-2.6-1.3-5.3-1.3-8 0"/><path d="M15.5 9.2c.9-.6 2-.6 2.6.1-.4.9-1.3 1.3-2.2 1.2z" fill="currentColor" stroke="none"/></svg><span>Capreodex</span><span class="badge" id="dexCount"></span></a>
+  <a href="#dex" data-v="dex"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5c2.6-1.3 5.3-1.3 8 0v14c-2.7-1.3-5.4-1.3-8 0z"/><path d="M12 5.5c2.7-1.3 5.4-1.3 8 0v14c-2.6-1.3-5.3-1.3-8 0"/><path d="M15.5 9.2c.9-.6 2-.6 2.6.1-.4.9-1.3 1.3-2.2 1.2z" fill="currentColor" stroke="none"/></svg><span>Capreodex</span></a>
   <a href="#profilo" data-v="profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><span>Profilo</span></a>
 </nav>
 
@@ -974,6 +1010,16 @@ async function addIds(ids) {
 const idsIn = txt => [...new Set((txt || '').match(/S\d{5,}/g) || [])];
 
 /* ---------- scoring ---------- */
+// Grade of a finished challenge, from the points before the difficulty multiplier (the challenge already reflects
+// the difficulty): A or better only when the species goal is reached.
+const GRADES = [['S+', 200], ['S', 150], ['A', 100], ['B', 80], ['C', 50], ['D', 0]];
+const GCOL = { 'S+': '#b8322a', S: '#c8962e', A: '#4d6a40', B: '#6f9f5c', C: '#b4733f', D: '#8a857a' };
+function gradeOf(r) {
+  let g = GRADES.find(([, t]) => r.raw >= t)[0];
+  if (r.S < r.N && ['S+', 'S', 'A'].includes(g)) g = 'B';
+  return g;
+}
+const gradeHtml = (g, cls = '') => `<span class="grade${cls}" style="--gc:${GCOL[g] || '#8a857a'}"${g === 'S+' ? ' data-plus="1"' : ''}>${esc(g)}<small>voto</small></span>`;
 function score() {
   const inc = C.cls.filter(x => x.ok && x.inc);
   const sp = new Set(inc.flatMap(x => x.sp));
@@ -1108,7 +1154,7 @@ function tickTimer() {
 function resultText() {
   const r = score();
   return [`Capreolus Checklist Challenge · ${zoneName()}`, `Difficoltà ${DIFF[C.diff].lab.toLowerCase()} · obiettivo ${r.N} specie · trovate ${r.S}`,
-    'Target: ' + r.tg.map(t => `${t.hit ? '✓' : '✗'} ${t.n}`).join(', ') + (C.rare ? ` · rarità: ${r.rareHit ? '★' : '✗'} ${C.rare.n}` : ''), `Punteggio: ${r.total}`,
+    'Target: ' + r.tg.map(t => `${t.hit ? '✓' : '✗'} ${t.n}`).join(', ') + (C.rare ? ` · rarità: ${r.rareHit ? '★' : '✗'} ${C.rare.n}` : ''), `Punteggio: ${r.total} · voto ${gradeOf(r)}`,
     'Checklist: ' + C.cls.filter(x => x.ok && x.inc).map(x => 'ebird.org/checklist/' + x.id).join(' '), 'Dati: eBird.org'].join('\n');
 }
 
@@ -1116,6 +1162,7 @@ function renderResult() {
   const r = score();
   $('#resTitle').textContent = r.S >= r.N ? 'Obiettivo raggiunto' : 'Obiettivo mancato';
   $('#resScore').textContent = r.total;
+  $('#resGrade').innerHTML = gradeHtml(gradeOf(r));
   $('#resLine').textContent = `${r.S} specie su ${r.N} · ${zoneName()}`;
   const rows = [
     ['Completamento', r.base],
@@ -1125,6 +1172,7 @@ function renderResult() {
     ...(C.rare ? [[`${r.rareHit ? '★' : '✗'} ${C.rare.n} (rarità)`, r.rarePts]] : []),
     [`Fuori pool (${r.out.length})` + (r.out.length ? ': ' + r.out.map(spName).join(', ') : ''), r.out.length * 3],
     ['Totale grezzo', r.raw],
+    ['Voto (dal totale grezzo)', gradeOf(r)],
     [`Moltiplicatore difficoltà`, '×' + it(r.mult)]
   ];
   $('#resBd').innerHTML = rows.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
@@ -1166,7 +1214,7 @@ async function receiveShare(ids) {
 function recordHistory() {
   if (!C || !C.id) return;
   const r = score();
-  const e = { id: C.id, date: C.start || C.created, zone: zoneName(), diff: C.diff, N: C.N, S: r.S, score: r.total, sp: [...r.sp], reg: (C.regions || [])[0] || '' };
+  const e = { id: C.id, date: C.start || C.created, zone: zoneName(), diff: C.diff, N: C.N, S: r.S, score: r.total, g: gradeOf(r), sp: [...r.sp], reg: (C.regions || [])[0] || '' };
   const i = hist.findIndex(h => h.id === C.id);
   if (i >= 0) hist[i] = e; else hist.unshift(e);
   hist.splice(300);
@@ -1189,7 +1237,7 @@ function foundMap() {
   }
   return m;
 }
-function updateDexCount() { const n = Object.keys(foundMap()).length; $('#dexCount').textContent = n ? String(n) : ''; }
+function updateDexCount() {}
 const dexHome = () => (C && C.regions && C.regions[0]) || LS.get('lastReg', '') || (hist[0] && hist[0].reg) || (life && life.home) || '';
 const ccName = cc => { try { return new Intl.DisplayNames(['it'], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; } };
 const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(ch => 127397 + ch.charCodeAt(0))) : '';
@@ -1315,11 +1363,145 @@ async function renderDex() {
     await loadTax([...U.codes, ...Object.keys(found)]);
     D.uni = U.codes.filter(c => !tax[c] || tax[c].c === 'species');
     if (!stale()) drawWhere(found, code);
-    D.name = /^[A-Z]{2}$/.test(code) ? ccName(code) : U.name;
+    D.name = /^[A-Z]{2}$/.test(code) ? ccName(code) : (subName(code) !== code ? subName(code) : String(U.name || code).replace(/,\s*[A-Z]{2}$/, ''));
   } catch (e) { if (!stale()) $('#dexProg').textContent = e.message; }
   if (stale()) return;
   drawDex();
   loadPhotos(Object.keys(found));
+}
+// 64×64 badges, one per level: background, ring and a drawing in the app's palette.
+const INK = '#2b2a25';
+const LVL_ICONS = [
+  // 1 Principiante: a speckled egg
+  { bg: '#efe7d6', ring: '#d8ccb3', g: `<path d="M32 13c-8 0-13.5 12.5-13.5 22a13.5 13.5 0 0 0 27 0C45.5 25.5 40 13 32 13z" fill="#fffaf0" stroke="${INK}" stroke-width="2.4"/><circle cx="27" cy="31" r="1.8" fill="#c99a6a"/><circle cx="35" cy="26" r="1.4" fill="#c99a6a"/><circle cx="37" cy="37" r="2" fill="#c99a6a"/><circle cx="29" cy="41" r="1.3" fill="#c99a6a"/>` },
+  // 2 Novizio: a chick hatching
+  { bg: '#f5e3cf', ring: '#e2bf98', g: `<circle cx="32" cy="27" r="8.5" fill="#f4cd5a" stroke="${INK}" stroke-width="2.2"/><circle cx="34.5" cy="25.5" r="1.4" fill="${INK}"/><path d="M40 27.5l5 1.5-5 1.8z" fill="#e08a3a" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/><path d="M18.5 37l4.5-4 4.5 4.5 4.5-4.5 4.5 4.5 4.5-4.5 4.5 4c0 8-6 14-13.5 14S18.5 45 18.5 37z" fill="#fffaf0" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` },
+  // 3 Osservatore: binoculars
+  { bg: '#e4eedb', ring: '#bfd3ad', g: `<rect x="15" y="22" width="13" height="22" rx="5.5" fill="#4d5a44" stroke="${INK}" stroke-width="2.2"/><rect x="36" y="22" width="13" height="22" rx="5.5" fill="#4d5a44" stroke="${INK}" stroke-width="2.2"/><rect x="27" y="27" width="10" height="7" rx="2" fill="#6d7a62" stroke="${INK}" stroke-width="2"/><rect x="18" y="17" width="7" height="6" rx="2" fill="#6d7a62" stroke="${INK}" stroke-width="1.8"/><rect x="39" y="17" width="7" height="6" rx="2" fill="#6d7a62" stroke="${INK}" stroke-width="1.8"/><circle cx="21.5" cy="42" r="4" fill="#bfe0e6" stroke="${INK}" stroke-width="1.8"/><circle cx="42.5" cy="42" r="4" fill="#bfe0e6" stroke="${INK}" stroke-width="1.8"/>` },
+  // 4 Birdwatcher: a songbird on a branch
+  { bg: '#d4e6c6', ring: '#a9c394', g: `<path d="M12 46c10-2 28-2 40 1" stroke="#7a5a3a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M41 46c3-3 5-4 7-7" stroke="#7a5a3a" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M18 34l-6 5 9-1z" fill="#5d6f52" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="29" cy="33" rx="11" ry="8.5" fill="#6c8f5a" stroke="${INK}" stroke-width="2.2"/><path d="M24 35c3 3 9 3.5 13 1" fill="#e9b07a" stroke="none"/><circle cx="38.5" cy="25.5" r="6.5" fill="#6c8f5a" stroke="${INK}" stroke-width="2.2"/><circle cx="40.5" cy="24.5" r="1.3" fill="${INK}"/><path d="M44.5 25.5l5 1-5 1.6z" fill="#e08a3a" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/><path d="M27 41v5M32 41v5" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>` },
+  // 5 Esperto: spotting scope on a tripod
+  { bg: '#d8e8ec', ring: '#9fc3cc', g: `<path d="M14 30l26-9 3 8-26 9z" fill="#4f6b74" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M40 21l7-2.5 3 8.5-7 2.5z" fill="#3c545c" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 31.5l3-1.5 3 8-3 1.5z" fill="#bfe0e6" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M30 34v4" stroke="${INK}" stroke-width="2.6"/><path d="M30 38l-9 13M30 38l9 13M30 38v14" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>` },
+  // 6 Naturalista: field notebook and quill
+  { bg: '#f3e6c2', ring: '#dcc283', g: `<rect x="15" y="15" width="25" height="34" rx="3" fill="#fffaf0" stroke="${INK}" stroke-width="2.2"/><path d="M15 15h5v34h-5z" fill="#b4733f" stroke="${INK}" stroke-width="2"/><path d="M24 24h12M24 30h12M24 36h8" stroke="#9b958a" stroke-width="2" stroke-linecap="round"/><path d="M50 13c-8 3-15 12-18 24l3 1c4-11 10-17 15-25z" fill="#e9d8b5" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M33 37l-2 6" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>` },
+  // 7 Ornitologo: a bird in flight inside a laurel wreath
+  { bg: '#f6ddb0', ring: '#c8962e', g: `<g fill="#7aa05f" stroke="${INK}" stroke-width="1.4"><ellipse cx="18" cy="43" rx="2.5" ry="4.8" transform="rotate(-45 18 43)"/><ellipse cx="14.2" cy="34.5" rx="2.5" ry="4.8" transform="rotate(-15 14.2 34.5)"/><ellipse cx="14.8" cy="25.5" rx="2.5" ry="4.8" transform="rotate(15 14.8 25.5)"/><ellipse cx="46" cy="43" rx="2.5" ry="4.8" transform="rotate(45 46 43)"/><ellipse cx="49.8" cy="34.5" rx="2.5" ry="4.8" transform="rotate(15 49.8 34.5)"/><ellipse cx="49.2" cy="25.5" rx="2.5" ry="4.8" transform="rotate(-15 49.2 25.5)"/></g><path d="M23 48c5 3 13 3 18 0" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M22.5 34.5l-6-4 1.5 7.5z" fill="#6b5338" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="31" cy="35" rx="9.5" ry="5.2" fill="#8a6a45" stroke="${INK}" stroke-width="2"/><circle cx="40.5" cy="31.5" r="4.4" fill="#8a6a45" stroke="${INK}" stroke-width="2"/><circle cx="41.8" cy="30.6" r="1.1" fill="${INK}"/><path d="M44.5 31l4.5 1-4.5 1.6z" fill="#e0a13a" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/><path d="M27 33c-1-8 4-14 14-17-3 5-5 10-6 17z" fill="#6b5338" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` }
+];
+const lvlSvg = (i, size = 64) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="${LVL_ICONS[i].bg}" stroke="${LVL_ICONS[i].ring}" stroke-width="3"/>${LVL_ICONS[i].g}</svg>`;
+
+const LEVELS = ['Principiante', 'Novizio', 'Osservatore', 'Birdwatcher', 'Esperto', 'Naturalista', 'Ornitologo'];
+const LV_PCT = [0, .05, .10, .20, .30, .45, .60];      // a region or a country: share of all the species ever reported there
+const LV_WORLD = [0, 25, 50, 100, 250, 500, 1000];     // the whole world: number of species
+function levelOf(n, tot, world) {
+  if (!world && !tot) return null;
+  const th = world ? LV_WORLD : LV_PCT.map(p => Math.ceil(p * tot));
+  let i = 0;
+  while (i + 1 < th.length && n >= th[i + 1]) i++;
+  const nx = i + 1 < th.length ? th[i + 1] : null;
+  return { i, name: LEVELS[i], n, tot, next: nx == null ? null : { name: LEVELS[i + 1], need: nx - n }, prog: nx == null ? 1 : Math.max(0, Math.min(1, (n - th[i]) / Math.max(1, nx - th[i]))) };
+}
+function drawLevel(n, tot, world, name) {
+  const L = levelOf(n, tot, world), box = $('#lvBox');
+  box.classList.toggle('hide', !L);
+  if (!L) return;
+  $('#lvIcon').innerHTML = lvlSvg(L.i, 64);
+  $('#lvScope').textContent = world ? 'Livello nel mondo' : `Livello in ${name}`;
+  $('#lvName').textContent = L.name;
+  $('#lvBar').style.width = (100 * L.prog) + '%';
+  $('#lvNext').textContent = L.next ? `Ancora ${L.next.need} ${L.next.need === 1 ? 'specie' : 'specie'} per ${L.next.name}` : 'Livello massimo raggiunto';
+}
+function drawLevelList() {
+  $('#lvList').innerHTML = LEVELS.map((n, i) => `<div class="lvrow">${lvlSvg(i, 40)}<b>${esc(n)}</b><span>${i ? `${Math.round(LV_PCT[i] * 100)}% · ${LV_WORLD[i].toLocaleString('it-IT')} nel mondo` : 'si parte da qui'}</span></div>`).join('');
+}
+// The three scopes of the summary card: a region, its country and the world.
+async function dexSummary() {
+  const D = dexData, found = D.found, code = D.code || '', all = Object.keys(found);
+  const homeCc = dexHome().split('-')[0] || 'IT', homeSub = dexHome().split('-').slice(0, 2).join('-');
+  const K = code && code !== 'world' ? code.split('-')[0] : homeCc;
+  let R = code.includes('-') ? code.split('-').slice(0, 2).join('-') : '';
+  if (!R) {
+    if (homeSub.startsWith(K + '-')) R = homeSub;
+    else { const n = {}; for (const F of Object.values(found)) for (const r of new Set(Object.keys(F.rs || {}).map(k => k.split('-').slice(0, 2).join('-')).filter(k => k.startsWith(K + '-')))) n[r] = (n[r] || 0) + 1; R = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || ''; }
+  }
+  const seenIn = X => all.filter(c => Object.keys(found[c].rs || {}).some(k => inScope(k, X)));
+  const part = async (X, type) => {
+    let uni = [];
+    try { if (key) { const U = await loadUniverse(X); uni = U.codes.filter(c => !tax[c] || tax[c].c === 'species'); } } catch (e) {}
+    const s = new Set(seenIn(X)), got = uni.length ? uni.filter(c => s.has(c)).length : s.size;
+    return { type, code: X, name: type === 'region' ? subName(X) : ccName(X), n: got, tot: uni.length, L: levelOf(got, uni.length, false) };
+  };
+  const rows = [];
+  if (R) rows.push(await part(R, 'region'));
+  rows.push(await part(K, 'country'));
+  rows.push({ type: 'world', name: 'Tutto il mondo', n: all.length, tot: uniSize('world'), L: levelOf(all.length, 0, true) });
+  const ccs = [...new Set(all.flatMap(c => Object.keys(found[c].rs || {}).map(k => k.split('-')[0])))].filter(Boolean);
+  return { rows, total: all.length, ccs };
+}
+async function makeDexCard() {
+  const S = await dexSummary(), W = 1080, H = 1920, life = dexMode() === 'life';
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  await Promise.all(['600 80px Fraunces', '600 40px Nunito', '700 40px Nunito', '800 40px Nunito'].map(f => document.fonts.load(f).catch(() => {})));
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#eef5f1'); bg.addColorStop(.4, '#fbfaf6'); bg.addColorStop(1, '#f6f1e6');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const sc = document.querySelector('header .scene').cloneNode(true);
+  sc.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); sc.setAttribute('width', '560'); sc.setAttribute('height', '280'); sc.removeAttribute('class');
+  const scImg = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(sc)));
+  if (scImg) g.drawImage(scImg, W - 560, 20, 560, 280);
+  const logo = await loadImg('logo.png');
+  if (logo) g.drawImage(logo, 64, 70, 200, 200);
+  g.fillStyle = '#2b2a25'; g.font = '600 108px Fraunces, Georgia, serif'; g.fillText('Capreodex', 64, 395);
+  const d = new Date();
+  g.fillStyle = '#6c685e'; g.font = '700 38px Nunito, sans-serif';
+  g.fillText(`${life ? 'La mia lista eBird' : 'Specie trovate nelle sfide'} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`, 66, 455);
+  // total
+  g.fillStyle = '#b4733f'; g.font = '600 210px Fraunces, Georgia, serif'; g.fillText(S.total.toLocaleString('it-IT'), 56, 680);
+  const tw = g.measureText(S.total.toLocaleString('it-IT')).width;
+  g.fillStyle = '#2b2a25'; g.font = '800 46px Nunito, sans-serif'; g.fillText('specie', 56 + tw + 24, 610);
+  g.fillStyle = '#6c685e'; g.font = '700 34px Nunito, sans-serif';
+  g.fillText(S.ccs.length ? `in ${S.ccs.length === 1 ? '1 paese' : S.ccs.length + ' paesi'}` : 'in totale', 56 + tw + 24, 662);
+  if (S.ccs.length) wrapText(g, S.ccs.map(ccName).join(' · '), 64, 748, W - 128, 44);
+  // one panel per scope
+  let y = 820;
+  const LAB = { region: 'Regione', country: 'Paese', world: 'Mondo' };
+  for (const row of S.rows) {
+    const ph = 300;
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#ece7dc'; g.lineWidth = 3; rr(g, 64, y, W - 128, ph, 36); g.fill(); g.stroke();
+    if (row.L) { const ic = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(lvlSvg(row.L.i, 190))); if (ic) g.drawImage(ic, 100, y + 55, 190, 190); }
+    const x = 330;
+    g.fillStyle = '#b4733f'; g.font = '800 30px Nunito, sans-serif'; g.fillText((row.type === 'world' ? 'MONDO' : `${LAB[row.type].toUpperCase()} · ${row.name.toUpperCase()}`).slice(0, 40), x, y + 70);
+    g.fillStyle = '#2b2a25'; g.font = '600 70px Fraunces, Georgia, serif'; g.fillText(row.L ? row.L.name : '–', x, y + 148);
+    g.fillStyle = '#4b473f'; g.font = '700 36px Nunito, sans-serif';
+    g.fillText(row.tot ? `${row.n.toLocaleString('it-IT')} su ${row.tot.toLocaleString('it-IT')} specie · ${Math.round(100 * row.n / row.tot)}%` : `${row.n.toLocaleString('it-IT')} specie`, x, y + 200);
+    if (row.L) {
+      g.fillStyle = '#ece7dc'; rr(g, x, y + 222, W - 64 - 40 - x, 16, 8); g.fill();
+      g.fillStyle = '#d9a272'; rr(g, x, y + 222, Math.max(16, (W - 64 - 40 - x) * row.L.prog), 16, 8); g.fill();
+      g.fillStyle = '#6c685e'; g.font = '600 28px Nunito, sans-serif';
+      g.fillText(row.L.next ? `Ancora ${row.L.next.need} specie per ${row.L.next.name}` : 'Livello massimo', x, y + 274);
+    }
+    y += ph + 26;
+  }
+  g.fillStyle = '#6c685e'; g.font = '600 28px Nunito, sans-serif';
+  g.fillText('Dati: eBird.org · Capreolus App · ' + location.host + location.pathname.replace(/\/$/, ''), 64, H - 66);
+  return new Promise(res => cv.toBlob(b => res(b), 'image/png'));
+}
+let dexCardUrl = null;
+async function dexCard(share) {
+  const msg = $('#dexCardMsg'), btn = $('#dexCardBtn');
+  btn.disabled = true; msg.textContent = 'Preparo la scheda…';
+  let blob = null;
+  try { blob = await makeDexCard(); } catch (e) { msg.textContent = e.message; }
+  btn.disabled = false;
+  if (!blob) return;
+  if (dexCardUrl) URL.revokeObjectURL(dexCardUrl);
+  dexCardUrl = URL.createObjectURL(blob);
+  $('#dexCardImg').src = dexCardUrl; $('#dexCardDl').href = dexCardUrl; $('#dexCardOut').classList.remove('hide'); msg.textContent = '';
+  if (!share) return;
+  const file = new File([blob], 'capreodex.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Capreodex' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  msg.textContent = 'Questo browser non condivide immagini: usa "Scarica".';
 }
 const DEX_PAGE = 400;
 let dexShow = DEX_PAGE;
@@ -1368,6 +1550,7 @@ function drawDex() {
   const got = uni.filter(c => seenHere.has(c)).length;
   const what = dexMode() === 'life' ? 'viste' : 'trovate';
   $('#dexBar').parentElement.classList.toggle('hide', world && !uni.length);
+  if (world) drawLevel(all.length, 0, true, name); else drawLevel(got, uni.length, false, name);
   const pct = x => (100 * x).toLocaleString('it-IT', { maximumFractionDigits: x < .1 ? 1 : 0 });
   if (world && uni.length) {
     $('#dexProg').textContent = `${got.toLocaleString('it-IT')} delle ${uni.length.toLocaleString('it-IT')} specie del mondo nella tassonomia eBird (${pct(got / uni.length)}%)` + (extra.length ? ` · ${extra.length} fuori elenco` : '');
@@ -1444,7 +1627,8 @@ function drawDex() {
 }
 function renderHist() {
   const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`; };
-  $('#histList').innerHTML = hist.length ? hist.map(h => `<li><div class="top"><strong>${esc(h.zone)}</strong><span>${esc(h.score)} punti</span></div><div class="hint" style="margin:0">${esc(fmt(h.date))} · ${esc(DIFF[h.diff]?.lab || h.diff)} · ${esc(h.S)} specie su ${esc(h.N)}</div></li>`).join('') : '<li class="hint">Nessuna sfida conclusa per ora.</li>';
+  $('#histList').innerHTML = hist.length ? hist.map(h => `<li><div class="top"><strong>${esc(h.zone)}</strong><span>${h.g ? gradeHtml(h.g, ' mini') + ' ' : ''}${esc(h.score)} punti</span></div><div class="hint" style="margin:0">${esc(fmt(h.date))} · ${esc(DIFF[h.diff]?.lab || h.diff)} · ${esc(h.S)} specie su ${esc(h.N)}</div><button class="btn sm hdel" data-id="${esc(h.id)}">Elimina</button></li>`).join('') : '<li class="hint">Nessuna sfida conclusa per ora.</li>';
+  $('#histClear').classList.toggle('hide', hist.length < 2);
 }
 let lastView = '';
 function route() {
@@ -1551,6 +1735,16 @@ async function makeCard() {
   if (scImg) g.drawImage(scImg, W - 560, 20, 560, 280);
   const logo = await loadImg('logo.png');
   if (logo) g.drawImage(logo, 64, 70, 220, 220);
+  // grade medal
+  { const gd = gradeOf(r), gx = 900, gy = 200, gr = 118;
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(gx, gy, gr + 12, 0, 7); g.fill();
+    let fill = GCOL[gd];
+    if (gd === 'S+') { fill = g.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr); fill.addColorStop(0, '#e0b04a'); fill.addColorStop(1, '#b8322a'); }
+    g.fillStyle = fill; g.beginPath(); g.arc(gx, gy, gr, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 5; g.beginPath(); g.arc(gx, gy, gr - 14, 0, 7); g.stroke();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center';
+    g.font = `600 ${gd.length > 1 ? 112 : 138}px Fraunces, Georgia, serif`; g.fillText(gd, gx, gy + (gd.length > 1 ? 34 : 44));
+    g.font = '800 26px Nunito, sans-serif'; g.fillText('VOTO', gx, gy + 82); g.textAlign = 'left'; }
   g.fillStyle = '#2b2a25'; g.font = '600 82px Fraunces, Georgia, serif';
   g.fillText('Capreolus', 64, 400); g.fillText('Checklist Challenge', 64, 492);
   g.font = '600 38px Nunito, sans-serif'; g.fillStyle = '#6c685e';
@@ -1872,6 +2066,23 @@ $('#clList').addEventListener('click', e => { const d = e.target.closest('[data-
 $('#clList').addEventListener('change', e => { const d = e.target.closest('[data-inc]'); if (d) { C.cls[+d.dataset.inc].inc = d.checked; save(); renderActive(); } });
 $('#endBtn').addEventListener('click', () => { C.phase = 'done'; save(); recordHistory(); render(); notice(''); $('#resBox').scrollIntoView({ behavior: 'smooth' }); });
 $('#backBtn').addEventListener('click', () => { C.phase = 'active'; save(); render(); });
+// Two taps to confirm a deletion.
+function armed(btn, label, fn) {
+  if (btn.dataset.arm) { delete btn.dataset.arm; fn(); return; }
+  const old = btn.textContent;
+  btn.dataset.arm = '1'; btn.textContent = label; btn.classList.add('warn');
+  setTimeout(() => { if (btn.isConnected && btn.dataset.arm) { delete btn.dataset.arm; btn.textContent = old; btn.classList.remove('warn'); } }, 4000);
+}
+function deleteChallenges(ids) {
+  const set = new Set(ids);
+  for (let i = hist.length - 1; i >= 0; i--) if (set.has(hist[i].id)) hist.splice(i, 1);
+  LS.set('hist', hist);
+  if (C && set.has(C.id) && C.phase === 'done') { C = null; LS.set('challenge', null); render(); }
+  renderHist();
+  $('#histMsg').textContent = ids.length === 1 ? 'Sfida eliminata.' : `${ids.length} sfide eliminate.`;
+}
+$('#histList').addEventListener('click', e => { const b = e.target.closest('.hdel'); if (b) armed(b, 'Tocca di nuovo per eliminare', () => deleteChallenges([b.dataset.id])); });
+$('#histClear').addEventListener('click', e => armed(e.currentTarget, 'Tocca di nuovo: elimina tutte', () => deleteChallenges(hist.map(h => h.id))));
 $('#newBtn').addEventListener('click', () => { C = null; LS.set('challenge', null); clearLog(); notice(''); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 $('#abandon').addEventListener('click', e => {
   const b = e.currentTarget;
@@ -1883,6 +2094,9 @@ $('#shareCh').addEventListener('click', shareChallenge);
 $('#impPlay').addEventListener('click', playImported);
 $('#impNo').addEventListener('click', () => { pendingImport = null; $('#importBox').classList.add('hide'); });
 $('#dexLvl').addEventListener('change', () => { LS.set('dexLvl', $('#dexLvl').value); renderDex(); });
+$('#dexCardBtn').addEventListener('click', () => dexCard(false));
+$('#dexCardShare').addEventListener('click', () => dexCard(true));
+drawLevelList();
 $('#dexChips').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]');
   if (!b) return;
