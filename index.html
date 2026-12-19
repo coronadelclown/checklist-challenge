@@ -212,7 +212,18 @@ textarea{min-height:90px;resize:vertical}
 </section>
 
 <section id="cfgBox" class="card">
-  <h2>Nuova sfida</h2>
+  <h2>Nuova sfida birding</h2>
+  <details class="adv how">
+    <summary>Come funziona</summary>
+    <ol>
+      <li><strong>Imposta.</strong> Indica dove sei, quanto sei disposto a spostarti e la difficoltà.</li>
+      <li><strong>Tira i dadi.</strong> La app estrae una zona vicino a te e, dai dati eBird degli ultimi 30 giorni, un obiettivo di specie e 3 specie target da 10, 30 e 50 punti. A volte esce anche una rarità da 100 punti. Se la sfida non ti convince puoi rilanciare la zona o solo i target.</li>
+      <li><strong>Avvia le 24 ore.</strong> Da quel momento hai un giorno per fare birdwatching nella zona e registrare le checklist su eBird.</li>
+      <li><strong>Manda le checklist.</strong> Condividile dall'app eBird verso Capreolus App o incollane il link. La app controlla data, ora e posizione e conta ogni specie una volta sola.</li>
+      <li><strong>Chiudi e guarda il punteggio.</strong> Fino a 100 punti per l'obiettivo, +5 per ogni specie in più, i punti dei target e della rarità, un bonus se prendi tutti e tre i target e +3 per ogni specie non segnalata di recente nella zona. Il totale si moltiplica per la difficoltà (×1, ×1,25, ×1,5). Alla fine ricevi un voto da D a S+ e una card da condividere.</li>
+    </ol>
+    <p class="hint">Calcoli e regole complete sono nel <a href="#profilo" id="howMore">Profilo</a>, alla voce "Come funziona".</p>
+  </details>
   <label for="pos">Dove sei</label>
   <div class="row nowrap">
     <input id="pos" type="text" inputmode="decimal" placeholder="45.0703, 7.6869">
@@ -257,6 +268,9 @@ textarea{min-height:90px;resize:vertical}
 .cl input{width:20px;height:20px}
 .spl{columns:2 160px;font-size:14px;padding-left:18px;margin:8px 0 0}
 .spl .new{color:var(--warn);font-weight:700}
+details.rules{scroll-margin-top:calc(var(--tb) + 10px)}
+.how ol{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.how li::marker{font-weight:800;color:var(--ochre-t)}
 </style>
   <div class="status" id="statusBar">
     <div><div id="timer">24:00:00</div><p id="actWindow"></p></div>
@@ -1944,6 +1958,7 @@ function drawDex() {
   $('#dexOut').innerHTML = out;
   renderHist();
 }
+$('#howMore').addEventListener('click', () => setTimeout(() => { const d = document.querySelector('details.rules'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 120));
 function renderHist() {
   const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`; };
   $('#histList').innerHTML = hist.length ? hist.map(h => `<li><div class="top"><strong>${esc(h.zone)}</strong><span>${h.g ? gradeHtml(h.g, ' mini') + ' ' : ''}${esc(h.score)} punti</span></div><div class="hint" style="margin:0">${esc(fmt(h.date))} · ${esc(DIFF[h.diff]?.lab || h.diff)} · ${esc(h.S)} specie su ${esc(h.N)}</div><button class="btn sm hdel" data-id="${esc(h.id)}">Elimina</button></li>`).join('') : '<li class="hint">Nessuna sfida conclusa per ora.</li>';
