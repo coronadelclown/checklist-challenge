@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Capreolus Checklist Challenge</title>
-<meta name="theme-color" content="#f1ece0">
+<meta name="theme-color" content="#eef5f1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -13,28 +13,52 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous">
 <style>
-:root{--bg:#f7f4ec;--ink:#24231f;--mut:#69655b;--ochre:#ce8952;--ochre-t:#a8622f;--ochre-l:#ecd3b8;--moss:#556b45;--moss-d:#34442b;--sage:#bccbac;--card:#fffdf8;--sand:#efe8d8;--line:#e5ded0;--line2:#cbc2ae;--ok:#3d7a49;--warn:#9a5a12;--bad:#b3261e;--hd:'Fraunces',Georgia,serif}
-@media(prefers-color-scheme:dark){:root{--bg:#161714;--ink:#ecebe3;--mut:#b3aea0;--ochre-t:#e3a574;--ochre-l:#5e4431;--moss:#8fae7a;--moss-d:#c5d8b6;--sage:#40503a;--card:#1f211c;--sand:#232620;--line:#33362e;--line2:#4a4f43;--ok:#7cc38e;--warn:#e4ad67;--bad:#ff8a80}}
+:root{--bg:#fbfaf6;--ink:#2b2a25;--mut:#6c685e;--ochre:#d9a272;--ochre-t:#b4733f;--ochre-l:#f5e3cf;--leaf:#a9c394;--leaf-l:#e4eedb;--leaf-d:#4d6a40;--leaf-ink:#1f2b18;--sky:#eef5f1;--card:#ffffff;--sand:#f6f1e6;--line:#ece7dc;--line2:#d9d1c0;--ok:#3f7d4b;--warn:#9a5a12;--bad:#b3261e;--hd:'Fraunces',Georgia,serif}
+@media(prefers-color-scheme:dark){:root{--bg:#171915;--ink:#ecebe3;--mut:#b4afa1;--ochre-t:#e6ab7b;--ochre-l:#4e3a2a;--leaf:#93b37f;--leaf-l:#2c3727;--leaf-d:#b9d4a6;--leaf-ink:#141a10;--sky:#1d221d;--card:#20231e;--sand:#22251f;--line:#343830;--line2:#4b5044;--ok:#7cc38e;--warn:#e4ad67;--bad:#ff8a80}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--hd);font-weight:600;line-height:1.1;margin:0}
 a{color:inherit}
 button,input,select,textarea{font:inherit;font-size:16px}
-main{max-width:720px;margin:0 auto;padding:0 16px 48px}
+main{max-width:720px;margin:0 auto;padding:0 16px 24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:var(--sand);border-bottom:1px solid var(--line);padding:18px 16px}
-header .in{max-width:720px;margin:0 auto;display:flex;gap:14px;align-items:center}
+header{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky),var(--sand));border-bottom:1px solid var(--line);padding:20px 16px 26px}
+header .in{position:relative;z-index:1;max-width:720px;margin:0 auto;display:flex;gap:14px;align-items:center}
 header img{flex:none;width:92px;height:92px}
 header h1{font-size:34px;letter-spacing:-.2px}
-header p{margin:6px 0 0;color:var(--mut);font-size:15px}
+header p{margin:6px 0 0;color:var(--mut);font-size:15px;max-width:30em}
+header .scene{position:absolute;right:-10px;bottom:-4px;width:260px;height:130px;z-index:0;opacity:.9}
+@media(max-width:520px){header{padding-bottom:44px}header .scene{width:190px;height:95px;opacity:.75}header .fly{display:none}}
 @media(max-width:400px){header h1{font-size:29px}header img{width:76px;height:76px}}
 </style>
 <header>
+  <svg class="scene" viewBox="0 0 260 130" aria-hidden="true">
+    <g class="fly" fill="none" stroke="#7d8f72" stroke-width="2" stroke-linecap="round">
+      <path d="M150 26q5-6 10 0q5-6 10 0"/><path d="M186 14q4-5 8 0q4-5 8 0"/><path d="M212 34q3-4 6 0q3-4 6 0"/>
+    </g>
+    <path d="M40 130C90 112 150 106 262 78" stroke="#a88462" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M178 99c8-14 22-18 34-14" stroke="#a88462" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <g fill="#a9c394">
+      <path d="M86 117c4-12 16-16 26-12c-6 10-16 14-26 12z"/><path d="M120 110c-2-12 6-20 16-22c2 11-6 19-16 22z"/>
+      <path d="M150 104c5-11 16-14 25-10c-6 9-16 12-25 10z"/><path d="M212 85c2-11 11-17 20-16c-1 10-10 16-20 16z"/>
+      <path d="M232 82c6-8 16-9 22-5c-6 7-15 8-22 5z"/>
+    </g>
+    <g fill="#c9dbb8"><path d="M104 114c-6-9-4-19 3-25c5 9 3 19-3 25z"/><path d="M196 92c-4-10 0-19 8-23c3 10-1 18-8 23z"/></g>
+    <g transform="translate(186 86)">
+      <path d="M-14 2l-12 7 4-10z" fill="#5f6d55"/>
+      <ellipse cx="0" cy="0" rx="13" ry="8" fill="#6b7a5f"/>
+      <ellipse cx="2" cy="3" rx="8" ry="4.5" fill="#d9a272"/>
+      <circle cx="11" cy="-7" r="6" fill="#6b7a5f"/>
+      <circle cx="13" cy="-8" r="1.3" fill="#fff"/>
+      <path d="M16.5 -7.5l6 1.6-6 1.6z" fill="#3b3a33"/>
+      <path d="M-2 7v6M3 7v6" stroke="#3b3a33" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+  </svg>
   <div class="in">
     <img src="logo.png" alt="Logo Capreolus: testa di capriolo su cerchio ocra">
     <div><h1>Capreolus Checklist Challenge</h1><p>24 ore, una zona tirata a sorte vicino a te, un numero di specie da raggiungere. Dati live da eBird.</p></div>
@@ -45,8 +69,8 @@ header p{margin:6px 0 0;color:var(--mut);font-size:15px}
 
 <style>
 section{margin-top:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(60,45,20,.05),0 8px 24px rgba(60,45,20,.05)}
-h2{font-size:26px;margin-bottom:10px}
+.card{position:relative;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M60 4C44 12 30 28 22 60' stroke='%23c2a986' stroke-opacity='.6' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M50 11c-8-6-17-4-21 0c6 6 15 6 21 0z' fill='%23a9c394' fill-opacity='.45'/%3E%3Cpath d='M40 23c0-9 6-15 14-16c1 8-5 14-14 16z' fill='%23a9c394' fill-opacity='.35'/%3E%3Cpath d='M31 38c-8-4-15-1-18 4c7 4 14 3 18-4z' fill='%23a9c394' fill-opacity='.45'/%3E%3C/svg%3E") no-repeat right 10px top 10px/54px;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(60,45,20,.04),0 8px 24px rgba(60,45,20,.05)}
+h2{font-size:26px;margin-bottom:10px;padding-right:56px}
 label{display:block;font-weight:700;font-size:15px;margin:14px 0 5px}
 .hint{color:var(--mut);font-size:14px;margin:4px 0 0}
 input[type=text],input[type=password],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--ink)}
@@ -55,23 +79,22 @@ textarea{min-height:90px;resize:vertical}
 .row>*{flex:1 1 140px}
 .btn{min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;transition:transform .08s}
 .btn:active{transform:scale(.98)}
-.btn.pri{background:var(--moss);border-color:var(--moss);color:#fff}
-.btn.dark{background:var(--ochre);border-color:var(--ochre);color:#1f1a14}
-@media(prefers-color-scheme:dark){.btn.pri{color:#12160f}}
+.btn.pri{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
+.btn.dark{background:var(--ochre-l);border-color:var(--ochre);color:var(--ink)}
 .btn:disabled{opacity:.5;cursor:default}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--moss);outline-offset:2px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--leaf-d);outline-offset:2px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:var(--bg)}
 .seg label{flex:1;margin:0;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label:has(input:checked){background:var(--moss);color:#fff}
-@media(prefers-color-scheme:dark){.seg label:has(input:checked){color:#12160f}}
-.seg input:focus-visible+span{outline:3px solid var(--moss)}
+.seg label:has(input:checked){background:var(--leaf);color:var(--leaf-ink)}
+.seg input:focus-visible+span{outline:3px solid var(--leaf-d)}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
 #log{margin-top:12px;font-size:14px;color:var(--mut);white-space:pre-line}
 #log .bad{font-weight:700}
 .hide{display:none!important}
 #notice{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--bad);border-radius:16px;padding:12px 16px;font-weight:700}
-#notice.info{border-left-color:var(--moss)}
+#notice.info{border-left-color:var(--leaf)}
+#zonePrev{background:var(--leaf-l);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
 </style>
 <section id="notice" class="hide" role="status"></section>
 
@@ -99,21 +122,18 @@ textarea{min-height:90px;resize:vertical}
     <button class="btn" id="gps" style="flex:0 0 auto">Usa GPS</button>
   </div>
   <p class="hint">Coordinate "lat, lng" o un link di Google Maps incollato.</p>
-  <div class="row">
-    <div><label for="travel">Quanto ti sposti al massimo</label>
-      <select id="travel"><option value="5">5 km (a piedi)</option><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option></select></div>
-    <div><label for="areaPref">Ampiezza della zona</label>
-      <select id="areaPref"><option value="rand" selected>Tirata a sorte</option><option value="r2">Raggio 2 km</option><option value="r5">Raggio 5 km</option><option value="r10">Raggio 10 km</option></select></div>
-  </div>
+  <label for="travel">Quanto ti sposti al massimo</label>
+  <select id="travel"><option value="5">5 km (a piedi)</option><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option></select>
   <label>Difficoltà</label>
   <div class="seg" role="radiogroup">
     <label><input type="radio" name="diff" value="facile"><span>Facile</span></label>
     <label><input type="radio" name="diff" value="media" checked><span>Media</span></label>
     <label><input type="radio" name="diff" value="difficile"><span>Difficile</span></label>
   </div>
-  <label for="sample">Checklist della zona da campionare</label>
+  <p id="zonePrev" aria-live="polite"></p>
+  <label for="sample">Checklist da campionare per le frequenze</label>
   <select id="sample"><option value="15">15 (più veloce)</option><option value="25" selected>25</option><option value="40">40 (più precisa)</option></select>
-  <p class="hint">Servono a stimare quanto è comune ogni specie nella zona. La prima estrazione richiede qualche decina di secondi, le successive sono più rapide.</p>
+  <p class="hint">Servono a stimare quanto è comune ogni specie nella zona e in provincia. La prima estrazione richiede qualche decina di secondi, le successive sono più rapide.</p>
   <div class="row" style="margin-top:16px"><button class="btn pri" id="rollBtn">Tira i dadi</button></div>
   <div id="log" aria-live="polite"></div>
 </section>
@@ -170,10 +190,10 @@ textarea{min-height:90px;resize:vertical}
 .where h3{font-size:26px}
 .where p{margin:6px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-.chip{border:1px solid var(--line2);border-radius:999px;padding:3px 11px;font-size:14px}
+.chip{border:1px solid var(--line2);border-radius:999px;padding:3px 11px;font-size:14px;background:var(--card)}
 .tg{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}
 .tg li{background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--line2);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
-.tg li.easy{border-left-color:var(--sage)}.tg li.mid{border-left-color:var(--ochre)}.tg li.hard{border-left-color:var(--moss-d)}
+.tg li.easy{border-left-color:var(--leaf)}.tg li.mid{border-left-color:var(--ochre)}.tg li.hard{border-left-color:var(--leaf-d)}
 .tg li.hit{box-shadow:0 0 0 2px var(--ok)}
 .tg .nm{font-weight:800}
 .tg .sc{color:var(--mut);font-size:14px;font-style:italic}
@@ -205,26 +225,42 @@ textarea{min-height:90px;resize:vertical}
 .rules summary{font-family:var(--hd);font-weight:600;font-size:22px;cursor:pointer}
 .rules table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
 .rules td,.rules th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
-footer{color:var(--mut);font-size:14px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+.reeds{display:block;width:100%;height:64px;margin-top:30px}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
 </style>
 <details class="rules">
   <summary>Come funziona</summary>
-  <p><strong>La zona.</strong> Il centro viene tirato a sorte vicino alla posizione che indichi, entro la distanza massima che scegli (5, 10, 25 o 50 km). Per non finire in un posto senza dati, nella maggior parte dei tiri il centro parte da una località con segnalazioni eBird recenti (hotspot o luogo personale, scelti con la stessa probabilità) e viene poi spostato a caso. L'ampiezza è un cerchio di 2, 5 o 10 km, visibile sulla mappa. Vale ogni località dentro il cerchio.</p>
-  <p><strong>Il numero.</strong> Il "pool" è l'elenco delle specie segnalate su eBird nella zona negli ultimi 30 giorni: tutte le osservazioni pubbliche e validate, sia agli hotspot sia nei luoghi personali, da checklist complete, incomplete o occasionali (anche una singola specie). Restano fuori gli uccelli salvati solo in Merlin, che non entrano nei dati pubblici eBird, e le specie che eBird nasconde come sensibili. Rollup a livello di specie, esclusi sp., ibridi, domestici e fuggiaschi. L'obiettivo è una quota casuale del pool: 30–40% facile, 40–55% media, 55–70% difficile. Non scende sotto la mediana delle checklist complete recenti della zona (×0,9 / ×1,05 / ×1,2) né supera il 90% del pool.</p>
-  <p><strong>I target.</strong> La app legge i feed giornalieri di eBird della provincia, tiene le checklist fatte dentro la zona e le pesca a rotazione tra le località. Per le frequenze usa solo le checklist complete, come i grafici a barre di eBird: in quelle incomplete o occasionali chi osserva sceglie cosa segnalare, e la frequenza verrebbe falsata. La stima è (presenze + 0,5) / (checklist + 1), così una specie vista in 1 checklist su 3 non risulta rara. Pesca una specie frequente (≥35%), una intermedia (10–35%) e una scarsa (&lt;10%).</p>
-  <p><strong>La verifica.</strong> Condividi la checklist dall'app eBird o incolla il link: la app controlla su eBird data e ora (dentro le 24 ore) e distanza dal centro della zona, e conta le specie in modo univoco su tutte le checklist.</p>
+  <p><strong>La difficoltà decide tutto.</strong> Lo stesso livello stabilisce l'ampiezza della zona, il numero di specie e la rarità dei tre target.</p>
+  <table>
+    <tr><th></th><th>Facile</th><th>Media</th><th>Difficile</th></tr>
+    <tr><td>Raggio della zona</td><td>45–60% della distanza</td><td>30–40%</td><td>18–25%</td></tr>
+    <tr><td>Obiettivo</td><td>specie di 3 checklist, valore mediano</td><td>4 checklist, 75° percentile</td><td>5 checklist, 90° percentile</td></tr>
+    <tr><td>Target</td><td>frequenti (≥40%)</td><td>intermedie (15–40%)</td><td>scarse (3–15%)</td></tr>
+    <tr><td>Moltiplicatore</td><td>×1</td><td>×1,25</td><td>×1,5</td></tr>
+  </table>
+  <p><strong>La zona.</strong> Il raggio dipende solo dalla difficoltà e da quanto vuoi spostarti, con una piccola variazione casuale (minimo 1 km, massimo 15 km). Il centro viene tirato a sorte in modo che l'intera zona resti entro la tua distanza massima. Per non finire in un posto senza dati, nella maggior parte dei tiri parte da una località con segnalazioni eBird recenti (hotspot o luogo personale, con la stessa probabilità) e viene poi spostato a caso.</p>
+  <p><strong>Le specie della zona.</strong> Il "pool" comprende tutte le osservazioni pubbliche e validate degli ultimi 30 giorni nella zona: hotspot e luoghi personali, checklist complete, incomplete e occasionali. Restano fuori gli uccelli salvati solo in Merlin, che non entrano nei dati pubblici eBird, e le specie che eBird nasconde come sensibili.</p>
+  <p><strong>L'obiettivo.</strong> La app pesca a caso gruppi di checklist complete fatte nella zona e conta quante specie diverse raccolgono insieme: è quanto trova chi fa un giro di 3, 4 o 5 checklist nella zona. Se le checklist complete sono meno di 6 usa una quota del pool (30–40%, 40–55%, 55–70%).</p>
+  <p><strong>La frequenza dei target.</strong> Si calcola sulle checklist complete, come nei grafici a barre di eBird, ed è una media pesata tra la zona e la provincia: (presenze nella zona + 6 × frequenza provinciale) / (checklist della zona + 6). Con poche checklist nella zona pesa di più la provincia, così una specie comunissima non diventa "rara" solo perché il campione locale è piccolo. Una specie assente da entrambi i campioni (per esempio un vagante) non può essere un target.</p>
   <table>
     <tr><th>Voce</th><th>Punti</th></tr>
     <tr><td>Completamento</td><td>fino a 100, in proporzione a specie trovate / obiettivo</td></tr>
     <tr><td>Oltre l'obiettivo</td><td>+5 per ogni specie in più</td></tr>
-    <tr><td>Target</td><td>da 10 a 80 punti in base alla frequenza stimata: 10 + 12 × log₂(1/frequenza), arrotondato a 5. Esempi: 80% → 15, 30% → 30, 10% → 50, 3% → 70. +25 se le prendi tutte e 3</td></tr>
+    <tr><td>Target</td><td>10 + 12 × log₂(1/frequenza), arrotondato a 5, da 10 a 80. Esempi: 80% → 15, 30% → 30, 10% → 50, 4% → 65</td></tr>
+    <tr><td>Tutti e 3 i target</td><td>+15 facile, +25 media, +40 difficile</td></tr>
     <tr><td>Fuori pool</td><td>+3 per ogni specie non segnalata nella zona negli ultimi 30 giorni</td></tr>
-    <tr><td>Moltiplicatore zona</td><td>2 km ×1,3 · 5 km ×1,15 · 10 km ×1</td></tr>
-    <tr><td>Moltiplicatore difficoltà</td><td>facile ×1 · media ×1,2 · difficile ×1,4</td></tr>
   </table>
-  <p class="hint">Le checklist in luoghi personali vengono localizzate tramite il feed giornaliero della provincia; se eBird non restituisce le coordinate restano "da confermare" e decidi tu se includerle.</p>
+  <p><strong>La verifica.</strong> Condividi la checklist dall'app eBird o incolla il link: la app controlla su eBird data e ora (dentro le 24 ore) e distanza dal centro della zona, e conta le specie in modo univoco su tutte le checklist. Le checklist in luoghi personali vengono localizzate tramite il feed giornaliero della provincia; se eBird non restituisce le coordinate restano "da confermare" e decidi tu se includerle.</p>
 </details>
 
+<svg class="reeds" viewBox="0 0 400 64" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g stroke="#a9c394" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M20 64C22 44 18 30 26 12"/><path d="M34 64C34 48 38 36 36 22"/><path d="M48 64C46 50 52 40 58 30"/>
+    <path d="M330 64C332 46 328 32 336 16"/><path d="M346 64C344 50 350 40 352 26"/><path d="M362 64C364 50 360 42 368 34"/><path d="M378 64C376 52 382 44 388 40"/>
+  </g>
+  <g fill="#b48e68"><rect x="22" y="10" width="6" height="16" rx="3" transform="rotate(14 25 18)"/><rect x="332" y="14" width="6" height="16" rx="3" transform="rotate(12 335 22)"/><rect x="349" y="24" width="5" height="13" rx="2.5"/></g>
+  <g fill="none" stroke="#7d8f72" stroke-width="1.8" stroke-linecap="round"><path d="M180 26q5-6 10 0q5-6 10 0"/><path d="M212 16q4-5 8 0q4-5 8 0"/></g>
+</svg>
 <footer>
   Dati: <a href="https://ebird.org" target="_blank" rel="noopener">eBird.org</a>, Cornell Lab of Ornithology, tramite l'API eBird 2.0. Mappa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Uso personale e non commerciale, secondo i <a href="https://www.birds.cornell.edu/home/ebird-api-terms-of-use/" target="_blank" rel="noopener">termini dell'API</a>.
 </footer>
@@ -246,9 +282,11 @@ const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const it = x => String(x).replace('.', ',');
 const r1 = x => Math.round(x * 10) / 10;
+const half = x => Math.round(x * 2) / 2;
 const fmtDT = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${hm(d)}`;
 const rand = (a, b) => a + Math.random() * (b - a);
 const median = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const parseLocal = s => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null; };
 const RAD = Math.PI / 180;
 const km = (a, b) => { const dLa = (b.lat - a.lat) * RAD, dLo = (b.lng - a.lng) * RAD; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLo / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(h)); };
@@ -257,23 +295,21 @@ const DIRS = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ovest', 'ovest',
 const dirOf = deg => DIRS[Math.round(deg / 45) % 8];
 const destPoint = (c, d, brg) => { const a = d / 6371, b = brg * RAD, la1 = c.lat * RAD, lo1 = c.lng * RAD; const la2 = Math.asin(Math.sin(la1) * Math.cos(a) + Math.cos(la1) * Math.sin(a) * Math.cos(b)); const lo2 = lo1 + Math.atan2(Math.sin(b) * Math.sin(a) * Math.cos(la1), Math.cos(a) - Math.sin(la1) * Math.sin(la2)); return { lat: la2 / RAD, lng: lo2 / RAD }; };
 const randIn = (c, R) => destPoint(c, R * Math.sqrt(Math.random()), Math.random() * 360);
-const pick = (arr, w) => { const ws = arr.map(w), t = ws.reduce((a, b) => a + b, 0); let x = Math.random() * t; for (let i = 0; i < arr.length; i++) { if ((x -= ws[i]) <= 0) return arr[i]; } return arr[arr.length - 1]; };
 const fatal = e => e && (e.status === 401 || e.status === 403 || e.status === 0);
 
-const AREAS = [
-  { k: 'r2', lab: 'Zona di 2 km', r: 2, m: 1.3, w: 2 },
-  { k: 'r5', lab: 'Zona di 5 km', r: 5, m: 1.15, w: 2 },
-  { k: 'r10', lab: 'Zona di 10 km', r: 10, m: 1, w: 1 }
-];
+/* One setting drives zone size, species goal and target rarity. */
 const DIFF = {
-  facile: { lab: 'Facile', lo: .30, hi: .40, floor: .9, m: 1 },
-  media: { lab: 'Media', lo: .40, hi: .55, floor: 1.05, m: 1.2 },
-  difficile: { lab: 'Difficile', lo: .55, hi: .70, floor: 1.2, m: 1.4 }
+  facile:    { lab: 'Facile',    area: [.45, .60], k: 3, q: .50, qLab: 'valore mediano',  band: [.40, 1.01], lo: .30, hi: .40, m: 1,    all: 15, pts: 15 },
+  media:     { lab: 'Media',     area: [.30, .40], k: 4, q: .75, qLab: '75° percentile',  band: [.15, .40],  lo: .40, hi: .55, m: 1.25, all: 25, pts: 30 },
+  difficile: { lab: 'Difficile', area: [.18, .25], k: 5, q: .90, qLab: '90° percentile',  band: [.03, .15],  lo: .55, hi: .70, m: 1.5,  all: 40, pts: 50 }
 };
-const TIERS = [{ k: 'easy', lab: 'Frequente' }, { k: 'mid', lab: 'Intermedia' }, { k: 'hard', lab: 'Scarsa' }];
-// Smoothed reporting frequency: a species in 1 of 3 checklists is not treated as rare.
+const OLD_M = { facile: 1, media: 1.2, difficile: 1.4 };
 const fhat = (k, n) => (k + 0.5) / (n + 1);
+const PRIOR = 6;
 const ptsFor = f => Math.max(10, Math.min(80, 5 * Math.round((10 + 12 * Math.log2(1 / f)) / 5)));
+const tierOf = f => f == null ? 'mid' : f >= .40 ? 'easy' : f >= .15 ? 'mid' : 'hard';
+const tierLab = { easy: 'Frequente', mid: 'Intermedia', hard: 'Scarsa' };
+const radiusRange = (travel, diff) => DIFF[diff].area.map(f => Math.min(15, Math.max(1, half(travel * f))));
 
 // Challenges saved by earlier versions were centred on a hotspot.
 function migrate(c) {
@@ -352,7 +388,7 @@ function parsePos(s) {
 /* ---------- zone data ---------- */
 // Every public eBird report in the circle: hotspots and personal locations, any checklist type.
 async function getPool(center, r) {
-  const obs = await api('data/obs/geo/recent', { lat: center.lat.toFixed(2), lng: center.lng.toFixed(2), dist: r, back: 30, sppLocale: 'it' });
+  const obs = await api('data/obs/geo/recent', { lat: center.lat.toFixed(2), lng: center.lng.toFixed(2), dist: Math.max(1, Math.round(r)), back: 30, sppLocale: 'it' });
   const list = (obs || []).filter(o => o.exoticCategory !== 'X');
   await loadTax(list.map(o => o.speciesCode));
   const map = new Map();
@@ -369,7 +405,7 @@ function pruneCaches() {
   const cutoff = ymd(new Date(Date.now() - 35 * 864e5));
   for (const k of Object.keys(feedCache)) if (k.split('|')[1] < cutoff) delete feedCache[k];
   const ids = Object.keys(clStore);
-  if (ids.length > 600) for (const id of ids.slice(0, ids.length - 600)) delete clStore[id];
+  if (ids.length > 800) for (const id of ids.slice(0, ids.length - 800)) delete clStore[id];
   LS.set('feed', feedCache); LS.set('cls', clStore);
 }
 
@@ -394,44 +430,11 @@ async function summary(id) {
   return s;
 }
 
-async function sampleZone(center, r, regions, hsIn, n) {
-  const today = new Date(), seen = new Set(), cands = [];
-  let days = 0;
-  for (let b = 0; b < 21; b++) {
-    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - b);
-    for (const reg of regions) {
-      const cached = !!feedCache[reg + '|' + ymd(d)];
-      try {
-        for (const [id, loc, lat, lng] of await dayFeed(reg, d)) {
-          if (seen.has(id)) continue;
-          const inZone = lat != null && lng != null ? km(center, { lat, lng }) <= r : hsIn.has(loc);
-          if (inZone) { seen.add(id); cands.push({ id, loc, b }); }
-        }
-      } catch (e) { if (fatal(e)) throw e; }
-      if (!cached) await sleep(80);
-    }
-    days = b + 1;
-    logProg(`Giorni analizzati: ${days} · checklist trovate nella zona: ${cands.length}`);
-    if (b >= 6 && cands.length >= n * 2) break;
-  }
-  endProg();
-  if (cands.length < Math.min(n, 6)) {
-    for (const loc of [...hsIn].slice(0, 6)) {
-      try {
-        for (const c of (await api(`product/lists/${loc}`, { maxResults: 30 })) || []) {
-          if (!c.subId || seen.has(c.subId)) continue;
-          const dd = parseLocal(c.isoObsDate) || new Date(Date.parse(c.obsDt));
-          const age = (Date.now() - dd) / 864e5;
-          if (isNaN(age) || age > 30) continue;
-          seen.add(c.subId); cands.push({ id: c.subId, loc, b: Math.floor(age) });
-        }
-      } catch (e) { if (fatal(e)) throw e; }
-    }
-  }
-  // Rotate between locations, most recent first, so no single place dominates.
+// Rotate between locations, most recent first, so no single place dominates; keep complete lists only.
+async function sampleComplete(cands, n, label) {
   const groups = {};
-  for (const c of cands.sort((x, y) => x.b - y.b)) (groups[c.loc || c.id] ||= []).push(c);
-  const keys = Object.keys(groups).sort(() => Math.random() - .5), order = [];
+  for (const c of [...cands].sort((x, y) => x.b - y.b)) (groups[c.loc || c.id] ||= []).push(c);
+  const keys = shuffle(Object.keys(groups)), order = [];
   for (let i = 0; order.length < cands.length; i++) for (const k of keys) if (groups[k][i]) order.push(groups[k][i]);
   const done = [], locs = new Set();
   let tries = 0;
@@ -440,52 +443,109 @@ async function sampleZone(center, r, regions, hsIn, n) {
     tries++;
     const cached = !!clStore[c.id];
     try { const s = await summary(c.id); if (s.a) { done.push(s); locs.add(c.loc || c.id); } } catch (e) { if (fatal(e)) throw e; }
-    logProg(`Checklist complete campionate: ${done.length}/${n}`);
+    logProg(`${label}: ${done.length}/${n} checklist complete`);
     if (!cached) await sleep(120);
   }
   endProg();
-  pruneCaches();
   await loadTax(done.flatMap(s => s.s));
-  const counts = {}, sizes = [];
-  for (const s of done) {
-    const set = new Set(s.s.map(toSp).filter(Boolean));
-    sizes.push(set.size);
-    for (const x of set) counts[x] = (counts[x] || 0) + 1;
-  }
-  return { n: done.length, counts, median: median(sizes), max: sizes.length ? Math.max(...sizes) : 0, locs: locs.size, days, found: cands.length };
+  const sets = done.map(s => [...new Set(s.s.map(toSp).filter(Boolean))]);
+  const counts = {};
+  for (const set of sets) for (const x of set) counts[x] = (counts[x] || 0) + 1;
+  return { n: done.length, counts, sets, locs: locs.size };
 }
 
-function pickTargets(pool, fr) {
-  const ok = fr.n >= 3, K = c => fr.counts[c] || 0, F = c => fhat(K(c), fr.n);
-  const daysAgo = s => { const d = parseLocal(s); return d ? (Date.now() - d) / 864e5 : 99; };
-  const cands = ok ? [
-    pool.filter(p => F(p.c) >= .35 && F(p.c) <= .95),
-    pool.filter(p => F(p.c) >= .10 && F(p.c) < .35),
-    pool.filter(p => F(p.c) < .10 && K(p.c) > 0)
-  ] : [pool, pool, pool];
-  if (ok && !cands[2].length) cands[2] = pool.filter(p => !K(p.c) && daysAgo(p.last) <= 10);
-  const used = new Set(), out = [];
-  TIERS.forEach((t, i) => {
-    let list = cands[i].filter(p => !used.has(p.c));
-    if (!list.length) list = (cands[i + 1] || cands[i - 1] || pool).filter(p => !used.has(p.c));
-    if (!list.length) list = pool.filter(p => !used.has(p.c));
-    if (!list.length) return;
-    const p = list[Math.floor(Math.random() * list.length)];
-    used.add(p.c);
-    const f = ok ? F(p.c) : null;
-    out.push({ c: p.c, n: p.n, s: p.s, last: p.last, tier: t.k, lab: ok ? t.lab : 'Target', pts: ok ? ptsFor(f) : 25, f, k: K(p.c) });
-  });
-  return out;
+async function sampleZone(center, r, regions, hsIn, n) {
+  const today = new Date(), seen = new Set(), zone = [], prov = [];
+  let days = 0;
+  for (let b = 0; b < 21; b++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - b);
+    for (const reg of regions) {
+      const cached = !!feedCache[reg + '|' + ymd(d)];
+      try {
+        for (const [id, loc, lat, lng] of await dayFeed(reg, d)) {
+          if (seen.has(id)) continue;
+          seen.add(id);
+          const inZone = lat != null && lng != null ? km(center, { lat, lng }) <= r : hsIn.has(loc);
+          (inZone ? zone : prov).push({ id, loc, b });
+        }
+      } catch (e) { if (fatal(e)) throw e; }
+      if (!cached) await sleep(80);
+    }
+    days = b + 1;
+    logProg(`Giorni analizzati: ${days} · checklist nella zona: ${zone.length} · in provincia: ${prov.length}`);
+    if (b >= 6 && zone.length >= n * 2) break;
+  }
+  endProg();
+  if (zone.length < Math.min(n, 6)) {
+    for (const loc of [...hsIn].slice(0, 6)) {
+      try {
+        for (const c of (await api(`product/lists/${loc}`, { maxResults: 30 })) || []) {
+          if (!c.subId || seen.has(c.subId)) continue;
+          const dd = parseLocal(c.isoObsDate) || new Date(Date.parse(c.obsDt));
+          const age = (Date.now() - dd) / 864e5;
+          if (isNaN(age) || age > 30) continue;
+          seen.add(c.subId); zone.push({ id: c.subId, loc, b: Math.floor(age) });
+        }
+      } catch (e) { if (fatal(e)) throw e; }
+    }
+  }
+  const z = await sampleComplete(zone, n, 'Zona');
+  const p = await sampleComplete(prov, Math.min(n, 25), 'Provincia');
+  pruneCaches();
+  return { n: z.n, counts: z.counts, sets: z.sets, locs: z.locs, median: median(z.sets.map(s => s.length)), days, rn: p.n, rcounts: p.counts };
 }
 
-// Random centre within reach of the player. Most draws start from a place with recent
-// eBird reports (each location equally likely, hotspot or personal) and are then shifted at random.
-function pickCenter(me, travel, r, spots) {
-  for (let i = 0; i < 25; i++) {
-    const p = spots.length && Math.random() < .75 ? randIn(spots[Math.floor(Math.random() * spots.length)], r * .6) : randIn(me, travel);
-    if (km(me, p) <= travel) return p;
+// Species a birder gathers by doing k complete checklists in the zone (Monte Carlo, q-th percentile).
+function accumulation(sets, k, q) {
+  if (sets.length < Math.max(6, k + 1)) return null;
+  const vals = [];
+  for (let i = 0; i < 500; i++) {
+    const idx = new Set();
+    while (idx.size < k) idx.add(Math.floor(Math.random() * sets.length));
+    const u = new Set();
+    for (const j of idx) for (const s of sets[j]) u.add(s);
+    vals.push(u.size);
   }
-  return randIn(me, Math.min(travel, r));
+  vals.sort((a, b) => a - b);
+  return vals[Math.min(vals.length - 1, Math.floor(q * vals.length))];
+}
+
+// Reporting frequency in the zone, pulled toward the province value when the zone sample is small.
+function freqFn(fr) {
+  const useReg = (fr.rn || 0) >= 5;
+  if (!fr.n && !useReg) return null;
+  return c => {
+    const kz = fr.counts[c] || 0;
+    if (!useReg) return fhat(kz, fr.n);
+    return (kz + PRIOR * fhat((fr.rcounts || {})[c] || 0, fr.rn)) / (fr.n + PRIOR);
+  };
+}
+
+function pickTargets(pool, fr, diff) {
+  const D = DIFF[diff], F = freqFn(fr);
+  let list = pool;
+  if (F) {
+    let [lo, hi] = D.band;
+    for (let i = 0; i < 6; i++) {
+      list = pool.filter(p => { const f = F(p.c); return f >= lo && f < hi && f >= .015; });
+      if (list.length >= 3) break;
+      lo *= .75; hi = Math.min(1.01, hi * 1.25);
+    }
+    if (!list.length) list = pool.filter(p => F(p.c) >= .015);
+  }
+  return shuffle(list).slice(0, 3).map(p => {
+    const f = F ? F(p.c) : null;
+    return { c: p.c, n: p.n, s: p.s, last: p.last, f, k: fr.counts[p.c] || 0, rk: (fr.rcounts || {})[p.c] || 0, tier: tierOf(f), lab: f == null ? 'Target' : tierLab[tierOf(f)], pts: f == null ? D.pts : ptsFor(f) };
+  }).sort((a, b) => a.pts - b.pts);
+}
+
+// Random centre such that the whole zone stays within the player's travel range.
+function pickCenter(me, maxD, r, spots) {
+  for (let i = 0; i < 30; i++) {
+    const p = spots.length && Math.random() < .75 ? randIn(spots[Math.floor(Math.random() * spots.length)], r * .6) : randIn(me, maxD);
+    if (km(me, p) <= maxD) return p;
+  }
+  return randIn(me, maxD);
 }
 
 async function roll() {
@@ -495,45 +555,49 @@ async function roll() {
   const pos = parsePos($('#pos').value);
   if (!pos) { log('Inserisci la posizione come "lat, lng" oppure usa il GPS.', 'bad'); return; }
   LS.set('pos', $('#pos').value);
-  const cfg = { travel: +$('#travel').value, areaPref: $('#areaPref').value, diff: document.querySelector('input[name=diff]:checked').value, sample: +$('#sample').value };
+  const cfg = { travel: +$('#travel').value, diff: document.querySelector('input[name=diff]:checked').value, sample: +$('#sample').value };
   LS.set('cfg', cfg);
+  const D = DIFF[cfg.diff];
   busy = true; setBusy(true);
   try {
     log(`Cerco dove sono state fatte segnalazioni eBird negli ultimi 30 giorni entro ${cfg.travel} km…`);
-    const near = await api('data/obs/geo/recent', { lat: pos.lat.toFixed(2), lng: pos.lng.toFixed(2), dist: cfg.travel, back: 30 });
+    const near = await api('data/obs/geo/recent', { lat: pos.lat.toFixed(2), lng: pos.lng.toFixed(2), dist: Math.min(50, cfg.travel), back: 30 });
     const spotMap = new Map();
     for (const o of near || []) if (typeof o.lat === 'number' && typeof o.lng === 'number') spotMap.set(o.locId || o.lat + ',' + o.lng, { lat: o.lat, lng: o.lng });
-    const spots = [...spotMap.values()];
-    if (!spots.length) throw new Error('Nessuna segnalazione eBird negli ultimi 30 giorni entro questa distanza. Prova ad allargarla.');
+    const allSpots = [...spotMap.values()];
+    if (!allSpots.length) throw new Error('Nessuna segnalazione eBird negli ultimi 30 giorni entro questa distanza. Prova ad allargarla.');
     let hs = await api('ref/hotspot/geo', { lat: pos.lat.toFixed(2), lng: pos.lng.toFixed(2), dist: Math.min(cfg.travel + 15, 500), fmt: 'json' });
     hs = (hs || []).filter(h => h.locId && typeof h.lat === 'number');
-    log(`${spots.length} località con segnalazioni recenti.`);
-    const types = cfg.areaPref === 'rand' ? AREAS : AREAS.filter(a => a.k === cfg.areaPref);
+    log(`${allSpots.length} località con segnalazioni recenti.`);
     for (let tries = 0; tries < 6; tries++) {
-      const a = pick(types.length ? types : AREAS, t => t.w);
-      const center = pickCenter(pos, cfg.travel, a.r, spots);
+      const r = Math.min(15, Math.max(1, half(cfg.travel * rand(...D.area))));
+      const maxD = Math.max(cfg.travel - r, cfg.travel * .3);
+      const spots = allSpots.filter(s => km(pos, s) <= maxD + r * .6);
+      const center = pickCenter(pos, maxD, r, spots);
       const dist = r1(km(pos, center)), dir = dirOf(bearing(pos, center));
-      log(`Tiro ${tries + 1}: ${a.lab.toLowerCase()} con centro a ${it(dist)} km verso ${dir}. Scarico tutte le segnalazioni della zona…`);
-      const pool = await getPool(center, a.r);
+      log(`Tiro ${tries + 1}: zona di ${it(r)} km di raggio, centro a ${it(dist)} km verso ${dir}. Scarico tutte le segnalazioni della zona…`);
+      const pool = await getPool(center, r);
       if (pool.length < 12) { log(`Solo ${pool.length} specie segnalate: zona povera di dati, ritiro.`); continue; }
       const byDist = hs.map(h => ({ h, d: km(center, h) })).sort((x, y) => x.d - y.d);
-      const hsIn = byDist.filter(x => x.d <= a.r).map(x => x.h.locId);
-      let regions = [...new Set(byDist.filter(x => x.d <= a.r + 8).map(x => x.h.subnational2Code).filter(Boolean))].slice(0, 3);
+      const hsIn = byDist.filter(x => x.d <= r).map(x => x.h.locId);
+      let regions = [...new Set(byDist.filter(x => x.d <= r + 8).map(x => x.h.subnational2Code).filter(Boolean))].slice(0, 3);
       if (!regions.length && byDist[0]) regions = [byDist[0].h.subnational2Code || byDist[0].h.subnational1Code].filter(Boolean);
-      log(`Pool: ${pool.length} specie. Raccolgo le checklist della zona, da tutte le località…`);
-      const fr = regions.length ? await sampleZone(center, a.r, regions, new Set(hsIn), cfg.sample) : { n: 0, counts: {}, median: 0, max: 0, locs: 0, days: 0 };
-      log(`Campione: ${fr.n} checklist complete da ${fr.locs} località, ultimi ${fr.days} giorni.`);
-      const D = DIFF[cfg.diff], P = pool.length;
-      let N = Math.round(P * rand(D.lo, D.hi));
-      if (fr.n >= 3) N = Math.max(N, Math.ceil(fr.median * D.floor));
+      log(`Pool: ${pool.length} specie. Raccolgo le checklist della zona e della provincia…`);
+      const fr = regions.length ? await sampleZone(center, r, regions, new Set(hsIn), cfg.sample) : { n: 0, counts: {}, sets: [], locs: 0, median: 0, days: 0, rn: 0, rcounts: {} };
+      log(`Campione: ${fr.n} checklist complete nella zona (${fr.locs} località), ${fr.rn} in provincia, ultimi ${fr.days} giorni.`);
+      const P = pool.length;
+      const acc = accumulation(fr.sets, D.k, D.q);
+      let N = acc ?? Math.round(P * rand(D.lo, D.hi));
       N = Math.max(5, Math.min(N, Math.floor(P * .9)));
+      delete fr.sets;
       C = {
-        v: 3, created: new Date().toISOString(), phase: 'rolled', diff: cfg.diff, travel: cfg.travel,
+        v: 4, created: new Date().toISOString(), phase: 'rolled', diff: cfg.diff, travel: cfg.travel,
         me: pos, center, dist, dir, regions,
         ref: byDist[0] ? { name: byDist[0].h.locName, d: r1(byDist[0].d) } : null,
-        area: { k: a.k, lab: a.lab, r: a.r, m: a.m },
+        area: { k: 'r', lab: `Zona di ${it(r)} km di raggio`, r, m: 1 },
+        mult: D.m, allBonus: D.all, bench: acc != null ? { k: D.k, q: D.qLab } : null,
         N, P, pool, fr,
-        targets: pickTargets(pool, fr), start: null, end: null, cls: []
+        targets: pickTargets(pool, fr, cfg.diff), start: null, end: null, cls: []
       };
       save();
       log('Sfida pronta.', 'ok');
@@ -541,7 +605,7 @@ async function roll() {
       $('#chBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    throw new Error('Non ho trovato una zona con abbastanza dati recenti. Prova ad allargare la distanza.');
+    throw new Error('Non ho trovato una zona con abbastanza dati recenti. Prova ad allargare la distanza o ad abbassare la difficoltà.');
   } catch (e) {
     log(e.message || String(e), 'bad');
   } finally { busy = false; setBusy(false); }
@@ -630,10 +694,11 @@ function score() {
   const out = [...sp].filter(x => !poolSet.has(x));
   const tg = C.targets.map(t => ({ ...t, hit: sp.has(t.c) }));
   const all = tg.length > 0 && tg.every(t => t.hit);
-  const tPts = tg.filter(t => t.hit).reduce((a, t) => a + t.pts, 0) + (all ? 25 : 0);
-  const mult = Math.round(C.area.m * DIFF[C.diff].m * 100) / 100;
+  const allPts = all ? (C.allBonus ?? 25) : 0;
+  const tPts = tg.filter(t => t.hit).reduce((a, t) => a + t.pts, 0) + allPts;
+  const mult = C.mult ?? Math.round(C.area.m * OLD_M[C.diff] * 100) / 100;
   const raw = base + extra + out.length * 3 + tPts;
-  return { sp, S, N, base, extra, out, tg, all, tPts, mult, raw, total: Math.round(raw * mult) };
+  return { sp, S, N, base, extra, out, tg, all, allPts, tPts, mult, raw, total: Math.round(raw * mult) };
 }
 
 /* ---------- map ---------- */
@@ -647,10 +712,10 @@ function drawMap() {
   }
   if (zoneLayer) zoneLayer.remove();
   const parts = [
-    L.circle(c, { radius: rM, color: '#a8622f', weight: 3, fillColor: '#ce8952', fillOpacity: .12 }),
-    L.circleMarker(c, { radius: 5, color: '#a8622f', weight: 2, fillColor: '#fff', fillOpacity: 1 }).bindTooltip('Centro della zona')
+    L.circle(c, { radius: rM, color: '#b4733f', weight: 3, fillColor: '#d9a272', fillOpacity: .14 }),
+    L.circleMarker(c, { radius: 5, color: '#b4733f', weight: 2, fillColor: '#fff', fillOpacity: 1 }).bindTooltip('Centro della zona')
   ];
-  if (C.me) parts.push(L.circleMarker([C.me.lat, C.me.lng], { radius: 7, color: '#fff', weight: 2, fillColor: '#556b45', fillOpacity: 1 }).bindTooltip('Punto di partenza'));
+  if (C.me) parts.push(L.circleMarker([C.me.lat, C.me.lng], { radius: 7, color: '#fff', weight: 2, fillColor: '#4d6a40', fillOpacity: 1 }).bindTooltip('Punto di partenza'));
   zoneLayer = L.layerGroup(parts).addTo(map);
   const b = c.toBounds(rM * 2);
   if (C.me) b.extend([C.me.lat, C.me.lng]);
@@ -667,11 +732,18 @@ function stopWatch() {
 
 /* ---------- render ---------- */
 function save() { LS.set('challenge', C); }
-const zoneName = () => C.area.r ? `${C.area.lab.toLowerCase()}` + (C.ref ? ` vicino a ${C.ref.name}` : '') : (C.hotspot ? C.hotspot.name : '');
+const zoneName = () => C.area.r ? `zona di ${it(C.area.r)} km` + (C.ref ? ` vicino a ${C.ref.name}` : '') : (C.hotspot ? C.hotspot.name : '');
 function freqText(t) {
-  if (t.f == null) return 'frequenza non disponibile (poche checklist complete nella zona)';
-  if (!t.k) { const d = parseLocal(t.last); return `assente dalle ${C.fr.n} checklist del campione` + (d ? ` · ultima segnalazione nella zona ${pad(d.getDate())}/${pad(d.getMonth() + 1)}` : ''); }
-  return `in ${t.k} di ${C.fr.n} checklist della zona · frequenza stimata ${Math.round(t.f * 100)}%`;
+  if (t.f == null) return 'frequenza non disponibile (poche checklist complete)';
+  const parts = [`in ${t.k} di ${C.fr.n} checklist della zona`];
+  if (C.fr.rn) parts.push(`${t.rk ?? 0} di ${C.fr.rn} in provincia`);
+  parts.push(`frequenza stimata ${t.f < .01 ? '<1' : Math.round(t.f * 100)}%`);
+  return parts.join(' · ');
+}
+function updatePreview() {
+  const diff = document.querySelector('input[name=diff]:checked').value, travel = +$('#travel').value;
+  const [a, b] = radiusRange(travel, diff), D = DIFF[diff];
+  $('#zonePrev').textContent = `Con questa scelta: zona di ${it(a)}–${it(b)} km di raggio, target ${tierLab[tierOf(D.band[0])].toLowerCase()}, moltiplicatore ×${it(D.m)}.`;
 }
 
 function renderChallenge() {
@@ -679,12 +751,14 @@ function renderChallenge() {
   $('#chTitle').textContent = C.phase === 'rolled' ? 'La tua sfida' : 'Sfida';
   $('#chWhere').innerHTML = C.area.r === 0
     ? `<h3>${esc(C.hotspot.name)}</h3><p>Solo questo hotspot.</p>`
-    : `<h3>${esc(C.area.lab)}</h3><p>Centro a ${esc(it(C.dist))} km da te verso ${esc(C.dir)}. Vale ogni località entro ${C.area.r} km dal centro.${C.ref ? ` Hotspot eBird più vicino al centro: ${esc(C.ref.name)} (${esc(it(C.ref.d))} km).` : ''}</p>`
+    : `<h3>${esc(C.area.lab)}</h3><p>Centro a ${esc(it(C.dist))} km da te verso ${esc(C.dir)}. Vale ogni località entro ${esc(it(C.area.r))} km dal centro.${C.ref ? ` Hotspot eBird più vicino al centro: ${esc(C.ref.name)} (${esc(it(C.ref.d))} km).` : ''}</p>`
       + `<div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${c.lat.toFixed(5)},${c.lng.toFixed(5)}" target="_blank" rel="noopener">Portami al centro</a></div>`;
   $('#chN').textContent = C.N;
-  const chips = [`Difficoltà ${DIFF[C.diff].lab.toLowerCase()} ×${it(DIFF[C.diff].m)}`, `Zona ×${it(C.area.m)}`, `Specie segnalate in 30 giorni: ${C.P}`];
-  if (C.fr.n) chips.push(`Campione: ${C.fr.n} checklist complete` + (C.fr.locs ? ` da ${C.fr.locs} località` : ''));
-  if (C.fr.n) chips.push(`Mediana per checklist: ${it(C.fr.median)} specie`);
+  const D = DIFF[C.diff];
+  const chips = [`Difficoltà ${D.lab.toLowerCase()} ×${it(C.mult ?? r1(C.area.m * OLD_M[C.diff]))}`, `Specie segnalate in 30 giorni: ${C.P}`];
+  if (C.bench) chips.push(`Obiettivo: ${C.bench.q} di ${C.bench.k} checklist nella zona`);
+  if (C.fr.n) chips.push(`Zona: ${C.fr.n} checklist complete` + (C.fr.locs ? ` da ${C.fr.locs} località` : ''));
+  if (C.fr.rn) chips.push(`Provincia: ${C.fr.rn} checklist complete`);
   $('#chChips').innerHTML = chips.map(x => `<span class="chip">${esc(x)}</span>`).join('');
   const sc = C.phase !== 'rolled' ? score() : null;
   const tg = [...C.targets].sort((a, b) => a.pts - b.pts);
@@ -734,10 +808,10 @@ function renderResult() {
     ['Completamento', r.base],
     ['Oltre l\'obiettivo' + (r.extra ? ` (${r.S - r.N} specie)` : ''), r.extra],
     ...r.tg.map(t => [`${t.hit ? '✓' : '✗'} ${t.n} (${t.lab.toLowerCase()})`, t.hit ? t.pts : 0]),
-    ['Tutti e 3 i target', r.all ? 25 : 0],
+    ['Tutti e 3 i target', r.allPts],
     [`Fuori pool (${r.out.length})` + (r.out.length ? ': ' + r.out.map(spName).join(', ') : ''), r.out.length * 3],
     ['Totale grezzo', r.raw],
-    [`Moltiplicatore (zona ×${it(C.area.m)} · difficoltà ×${it(DIFF[C.diff].m)})`, '×' + it(r.mult)]
+    [`Moltiplicatore difficoltà`, '×' + it(r.mult)]
   ];
   $('#resBd').innerHTML = rows.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
 }
@@ -775,6 +849,8 @@ async function receiveShare(ids) {
 /* ---------- events ---------- */
 $('#keySave').addEventListener('click', () => { const v = $('#key').value.trim(); if (!v) return; key = v; LS.set('key', v); $('#key').value = ''; render(); });
 $('#keyChange').addEventListener('click', () => { key = ''; LS.set('key', ''); render(); $('#key').focus(); });
+$('#travel').addEventListener('change', updatePreview);
+document.querySelectorAll('input[name=diff]').forEach(el => el.addEventListener('change', updatePreview));
 $('#gps').addEventListener('click', () => {
   clearLog();
   if (!navigator.geolocation) { log('GPS non disponibile qui: inserisci le coordinate a mano.', 'bad'); return; }
@@ -807,7 +883,7 @@ $('#locBtn').addEventListener('click', () => {
 });
 $('#rollBtn').addEventListener('click', roll);
 $('#rerollBtn').addEventListener('click', () => { stopWatch(); roll(); });
-$('#rerollTg').addEventListener('click', () => { C.targets = pickTargets(C.pool, C.fr); save(); renderChallenge(); });
+$('#rerollTg').addEventListener('click', () => { C.targets = pickTargets(C.pool, C.fr, C.diff); save(); renderChallenge(); });
 $('#startBtn').addEventListener('click', () => { const s = new Date(); C.start = s.toISOString(); C.end = new Date(s.getTime() + 864e5).toISOString(); C.phase = 'active'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 $('#clBtn').addEventListener('click', () => addIds(idsIn($('#clIn').value)));
 $('#clList').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { C.cls.splice(+d.dataset.del, 1); save(); renderActive(); } });
@@ -840,11 +916,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 const cfg = LS.get('cfg', null);
 if (cfg) {
   $('#travel').value = ['5', '10', '25', '50'].includes(String(cfg.travel)) ? String(cfg.travel) : '25';
-  $('#areaPref').value = AREAS.some(a => a.k === cfg.areaPref) ? cfg.areaPref : 'rand';
   $('#sample').value = ['15', '25', '40'].includes(String(cfg.sample)) ? String(cfg.sample) : '25';
   const r = document.querySelector(`input[name=diff][value="${cfg.diff}"]`); if (r) r.checked = true;
 }
 $('#pos').value = LS.get('pos', '');
+updatePreview();
 render();
 const q = new URLSearchParams(location.search);
 const sharedTxt = ['title', 'text', 'url'].map(k => q.get(k) || '').join(' ').trim();
