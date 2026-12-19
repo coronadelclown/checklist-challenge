@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Checklist Challenge</title>
 <meta name="theme-color" content="#0f4c45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -65,6 +68,19 @@ textarea{min-height:90px;resize:vertical}
 .hide{display:none!important}
 </style>
 
+<style>
+#notice{background:var(--acc);color:#fff;border-radius:14px;padding:12px 16px;font-weight:600}
+#notice.info{background:var(--band);color:var(--band-ink)}
+#installBox .row{margin-top:8px}
+</style>
+<section id="notice" class="hide" role="status"></section>
+
+<section id="installBox" class="card hide">
+  <h2>Installa la app</h2>
+  <p class="hint" style="margin-top:0">Installata, compare tra le app a cui puoi condividere: dall'app eBird apri la checklist, tocca Condividi e scegli Checklist Challenge. La checklist viene verificata e il punteggio si aggiorna da solo. Se non vedi il pulsante: menu ⋮ di Chrome → "Installa app" o "Aggiungi a schermata Home" → Installa.</p>
+  <div class="row"><button class="btn dark hide" id="installBtn">Installa</button><button class="btn" id="installHide">Non ora</button></div>
+</section>
+
 <section id="keyBox" class="card">
   <h2>Chiave API eBird</h2>
   <p class="hint" style="margin-top:0">Serve una chiave personale e gratuita, legata al tuo account eBird: la generi su <a href="https://ebird.org/api/keygen" target="_blank" rel="noopener">ebird.org/api/keygen</a>. Resta salvata solo su questo dispositivo. Ogni giocatore usa la propria (i termini eBird vietano di condividerla).</p>
@@ -86,8 +102,8 @@ textarea{min-height:90px;resize:vertical}
   <div class="row">
     <div><label for="travel">Quanto ti sposti al massimo</label>
       <select id="travel"><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option></select></div>
-    <div><label for="areaPref">Tipo di area</label>
-      <select id="areaPref"><option value="rand" selected>Tirata a sorte</option><option value="hs">Solo un hotspot</option><option value="r2">Raggio 2 km</option><option value="r5">Raggio 5 km</option><option value="r10">Raggio 10 km</option></select></div>
+    <div><label for="areaPref">Ampiezza della zona</label>
+      <select id="areaPref"><option value="rand" selected>Tirata a sorte</option><option value="r2">Raggio 2 km</option><option value="r5">Raggio 5 km</option><option value="r10">Raggio 10 km</option></select></div>
   </div>
   <label>Difficoltà</label>
   <div class="seg" role="radiogroup">
@@ -95,8 +111,9 @@ textarea{min-height:90px;resize:vertical}
     <label><input type="radio" name="diff" value="media" checked><span>Media</span></label>
     <label><input type="radio" name="diff" value="difficile"><span>Difficile</span></label>
   </div>
-  <label for="sample">Checklist da campionare per le frequenze</label>
-  <select id="sample"><option value="8">8 (più veloce)</option><option value="12" selected>12</option><option value="16">16 (più precisa)</option></select>
+  <label for="sample">Checklist della zona da campionare</label>
+  <select id="sample"><option value="15">15 (più veloce)</option><option value="25" selected>25</option><option value="40">40 (più precisa)</option></select>
+  <p class="hint">Servono a stimare quanto è comune ogni specie nella zona. La prima estrazione richiede qualche decina di secondi, le successive sono più rapide.</p>
   <div class="row" style="margin-top:16px"><button class="btn pri" id="rollBtn">Tira i dadi</button></div>
   <div id="log" aria-live="polite"></div>
 </section>
@@ -120,6 +137,8 @@ textarea{min-height:90px;resize:vertical}
   <div id="timer">24:00:00</div>
   <div class="big" style="margin-top:8px"><b id="actS">0</b><span>su <strong id="actN">–</strong> specie</span></div>
   <div class="prog"><i id="actBar"></i></div>
+  <p id="actScore" style="margin:2px 0 0;font-weight:700"></p>
+  <p class="hint">Dall'app eBird puoi anche condividere la checklist direttamente con Checklist Challenge (serve la app installata).</p>
   <label for="clIn">Aggiungi le tue checklist eBird</label>
   <textarea id="clIn" placeholder="Incolla link o codici, es. https://ebird.org/checklist/S123456789"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn dark" id="clBtn">Verifica su eBird</button><button class="btn pri" id="endBtn">Chiudi e calcola il punteggio</button></div>
@@ -140,7 +159,7 @@ textarea{min-height:90px;resize:vertical}
   <div class="score" id="resScore">0</div>
   <p id="resLine" style="margin:6px 0 0;font-weight:600"></p>
   <div class="bd" id="resBd"></div>
-  <div class="row"><button class="btn dark" id="copyBtn">Copia il risultato</button><button class="btn pri" id="newBtn">Nuova sfida</button><button class="btn" id="backBtn">Riapri le checklist</button></div>
+  <div class="row"><button class="btn dark" id="copyBtn">Condividi il risultato</button><button class="btn pri" id="newBtn">Nuova sfida</button><button class="btn" id="backBtn">Riapri le checklist</button></div>
   <p class="hint" id="copyMsg"></p>
 </section>
 
@@ -185,17 +204,17 @@ footer{color:var(--mut);font-size:14px;margin-top:28px;border-top:1px solid var(
 </style>
 <details class="rules">
   <summary>Come funziona</summary>
-  <p><strong>L'area.</strong> La app chiede a eBird gli hotspot visitati negli ultimi 30 giorni entro la distanza che scegli, ne estrae uno (più probabilità a quelli con più specie storiche) e tira il tipo di area: solo l'hotspot, oppure un cerchio di 2, 5 o 10 km attorno a esso.</p>
-  <p><strong>Il numero.</strong> Il "pool" è l'elenco delle specie segnalate su eBird nell'area negli ultimi 30 giorni (solo osservazioni validate, rollup a livello di specie, esclusi sp., ibridi, domestici e fuggiaschi). L'obiettivo è una quota casuale del pool: 30–40% facile, 40–55% media, 55–70% difficile. Non scende mai sotto la mediana delle checklist complete recenti dell'area (×0,9 / ×1,05 / ×1,2) né supera il 90% del pool.</p>
-  <p><strong>I target.</strong> La app scarica le checklist complete più recenti degli hotspot dell'area e calcola in quale percentuale compare ogni specie, come nei grafici a barre di eBird. Ne pesca una frequente (≥30%), una intermedia (12–30%) e una scarsa (&lt;12%, oppure presente nel pool ma assente dal campione).</p>
-  <p><strong>La verifica.</strong> Incolli i link delle tue checklist: la app controlla su eBird data e ora (dentro le 24 ore), luogo (hotspot assegnato, o distanza dal centro dell'area) e conta le specie in modo univoco su tutte le checklist.</p>
+  <p><strong>La zona.</strong> La app sceglie un punto di riferimento tra gli hotspot eBird attivi entro la distanza che indichi e tira l'ampiezza della zona: 2, 5 o 10 km di raggio. L'hotspot serve solo come centro e come nome: i dati e le checklist valide sono quelli di tutta la zona, località personali comprese.</p>
+  <p><strong>Il numero.</strong> Il "pool" è l'elenco delle specie segnalate su eBird in tutta la zona negli ultimi 30 giorni (solo osservazioni validate, rollup a livello di specie, esclusi sp., ibridi, domestici e fuggiaschi). L'obiettivo è una quota casuale del pool: 30–40% facile, 40–55% media, 55–70% difficile. Non scende mai sotto la mediana delle checklist complete recenti della zona (×0,9 / ×1,05 / ×1,2) né supera il 90% del pool.</p>
+  <p><strong>I target.</strong> La app legge i feed giornalieri di eBird della provincia, tiene le checklist complete fatte dentro la zona e le pesca a rotazione tra le località, così nessun singolo posto pesa troppo. Su quel campione stima la frequenza di ogni specie come (presenze + 0,5) / (checklist + 1): una specie vista in 1 checklist su 3 non risulta rara, perché il campione è troppo piccolo per dirlo. Pesca una specie frequente (≥35%), una intermedia (10–35%) e una scarsa (&lt;10%).</p>
+  <p><strong>La verifica.</strong> Condividi la checklist dall'app eBird o incolla il link: la app controlla su eBird data e ora (dentro le 24 ore) e distanza dal centro della zona, e conta le specie in modo univoco su tutte le checklist.</p>
   <table>
     <tr><th>Voce</th><th>Punti</th></tr>
     <tr><td>Completamento</td><td>fino a 100, in proporzione a specie trovate / obiettivo</td></tr>
     <tr><td>Oltre l'obiettivo</td><td>+5 per ogni specie in più</td></tr>
-    <tr><td>Target</td><td>+10 frequente, +25 intermedia, +50 scarsa, +25 se le prendi tutte e 3</td></tr>
+    <tr><td>Target</td><td>da 10 a 80 punti in base alla frequenza stimata: 10 + 12 × log₂(1/frequenza), arrotondato a 5. Esempi: 80% → 15, 30% → 30, 10% → 50, 3% → 70. +25 se le prendi tutte e 3</td></tr>
     <tr><td>Fuori pool</td><td>+3 per ogni specie non segnalata nell'area negli ultimi 30 giorni</td></tr>
-    <tr><td>Moltiplicatore area</td><td>solo hotspot ×1,5 · 2 km ×1,3 · 5 km ×1,15 · 10 km ×1</td></tr>
+    <tr><td>Moltiplicatore zona</td><td>2 km ×1,3 · 5 km ×1,15 · 10 km ×1</td></tr>
     <tr><td>Moltiplicatore difficoltà</td><td>facile ×1 · media ×1,2 · difficile ×1,4</td></tr>
   </table>
   <p class="hint">Le checklist in luoghi personali (non hotspot) vengono localizzate tramite il feed giornaliero della provincia; se eBird non restituisce le coordinate restano "da confermare" e decidi tu se includerle.</p>
@@ -226,29 +245,30 @@ const median = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x
 const parseLocal = s => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null; };
 const km = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLo = r(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const pick = (arr, w) => { const ws = arr.map(w), t = ws.reduce((a, b) => a + b, 0); let x = Math.random() * t; for (let i = 0; i < arr.length; i++) { if ((x -= ws[i]) <= 0) return arr[i]; } return arr[arr.length - 1]; };
+const fatal = e => e && (e.status === 401 || e.status === 403 || e.status === 0);
 
 const AREAS = [
-  { k: 'hs', lab: 'Solo questo hotspot', r: 0, m: 1.5, w: 1 },
-  { k: 'r2', lab: 'Entro 2 km dall\'hotspot', r: 2, m: 1.3, w: 2 },
-  { k: 'r5', lab: 'Entro 5 km dall\'hotspot', r: 5, m: 1.15, w: 2 },
-  { k: 'r10', lab: 'Entro 10 km dall\'hotspot', r: 10, m: 1, w: 1 }
+  { k: 'r2', lab: 'Zona di 2 km', r: 2, m: 1.3, w: 2 },
+  { k: 'r5', lab: 'Zona di 5 km', r: 5, m: 1.15, w: 2 },
+  { k: 'r10', lab: 'Zona di 10 km', r: 10, m: 1, w: 1 }
 ];
 const DIFF = {
   facile: { lab: 'Facile', lo: .30, hi: .40, floor: .9, m: 1 },
   media: { lab: 'Media', lo: .40, hi: .55, floor: 1.05, m: 1.2 },
   difficile: { lab: 'Difficile', lo: .55, hi: .70, floor: 1.2, m: 1.4 }
 };
-const TIERS = [
-  { k: 'easy', lab: 'Frequente', pts: 10 },
-  { k: 'mid', lab: 'Intermedia', pts: 25 },
-  { k: 'hard', lab: 'Scarsa', pts: 50 }
-];
+const TIERS = [{ k: 'easy', lab: 'Frequente' }, { k: 'mid', lab: 'Intermedia' }, { k: 'hard', lab: 'Scarsa' }];
+// Smoothed reporting frequency: a species in 1 of 3 checklists is not treated as rare.
+const fhat = (k, n) => (k + 0.5) / (n + 1);
+const ptsFor = f => Math.max(10, Math.min(80, 5 * Math.round((10 + 12 * Math.log2(1 / f)) / 5)));
 
 let key = LS.get('key', '');
 let C = LS.get('challenge', null);
 const tax = LS.get('tax', {});
+const feedCache = LS.get('feed', {});
+const clStore = LS.get('cls', {});
 const clCache = {};
-let busy = false, tick = null;
+let busy = false, tick = null, deferredInstall = null;
 
 /* ---------- eBird API ---------- */
 async function api(path, params = {}) {
@@ -256,7 +276,7 @@ async function api(path, params = {}) {
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') u.searchParams.set(k, v);
   let r;
   try { r = await fetch(u, { headers: { 'X-eBirdApiToken': key } }); }
-  catch (e) { const er = new Error('Impossibile contattare eBird. Controlla la connessione; se hai aperto la app dentro un\'altra app, aprila nel browser.'); er.status = 0; throw er; }
+  catch (e) { const er = new Error('Impossibile contattare eBird. Controlla la connessione.'); er.status = 0; throw er; }
   if (r.status === 401 || r.status === 403) { const e = new Error('eBird rifiuta la chiave API: controllala.'); e.status = r.status; throw e; }
   if (!r.ok) { const e = new Error('eBird ha risposto con errore ' + r.status + '.'); e.status = r.status; throw e; }
   const t = await r.text();
@@ -290,13 +310,13 @@ async function getChecklist(id) {
   return clCache[id];
 }
 
-/* ---------- logging ---------- */
+/* ---------- messages ---------- */
 function log(msg, cls) { const el = $('#log'); el.innerHTML += (el.innerHTML ? '\n' : '') + (cls ? `<span class="${cls}">${esc(msg)}</span>` : esc(msg)); }
 function clearLog() { $('#log').innerHTML = ''; }
 function logProg(msg) { let el = $('#log .pg'); if (!el) { $('#log').insertAdjacentHTML('beforeend', '\n<span class="pg"></span>'); el = $('#log .pg'); } el.textContent = msg; }
 function endProg() { const el = $('#log .pg'); if (el) el.classList.remove('pg'); }
+function notice(msg, info) { const n = $('#notice'); n.textContent = msg || ''; n.classList.toggle('info', !!info); n.classList.toggle('hide', !msg); }
 
-/* ---------- position ---------- */
 function parsePos(s) {
   const m = /(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/.exec(s || '');
   if (!m) return null;
@@ -304,11 +324,9 @@ function parsePos(s) {
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
 }
 
-/* ---------- roll ---------- */
-async function getPool(h, a) {
-  const obs = a.r === 0
-    ? await api(`data/obs/${h.locId}/recent`, { back: 30, sppLocale: 'it' })
-    : await api('data/obs/geo/recent', { lat: h.lat.toFixed(2), lng: h.lng.toFixed(2), dist: a.r, back: 30, sppLocale: 'it' });
+/* ---------- zone data ---------- */
+async function getPool(center, r) {
+  const obs = await api('data/obs/geo/recent', { lat: center.lat.toFixed(2), lng: center.lng.toFixed(2), dist: r, back: 30, sppLocale: 'it' });
   const list = (obs || []).filter(o => o.exoticCategory !== 'X');
   await loadTax(list.map(o => o.speciesCode));
   const map = new Map();
@@ -321,53 +339,106 @@ async function getPool(h, a) {
   return [...map.values()].map(p => ({ ...p, n: spName(p.c), s: spSci(p.c) }));
 }
 
-async function sampleFreq(h, a, all, n) {
-  const center = { lat: h.lat, lng: h.lng };
-  const locs = a.r === 0 ? [h] : all.filter(x => km(center, x) <= a.r).sort((x, y) => (y.latestObsDt || '').localeCompare(x.latestObsDt || '')).slice(0, 4);
-  const cutoff = ymd(new Date(Date.now() - 30 * 864e5));
-  const seen = new Set(), lists = [];
-  for (const L of locs) {
-    try {
-      const f = await api(`product/lists/${L.locId}`, { maxResults: 30 });
-      for (const c of f || []) {
-        if (!c.subId || seen.has(c.subId)) continue;
-        const d = parseLocal(c.isoObsDate) || new Date(Date.parse(c.obsDt));
-        if (isNaN(d) || ymd(d) < cutoff) continue;
-        seen.add(c.subId); lists.push({ id: c.subId, d });
-      }
-    } catch (e) { if (e.status === 401 || e.status === 403 || e.status === 0) throw e; }
-  }
-  lists.sort((x, y) => y.d - x.d);
-  const done = [];
-  for (const c of lists) {
-    if (done.length >= n) break;
-    try {
-      const v = await getChecklist(c.id);
-      if (v && v.allObsReported) done.push(v);
-    } catch (e) { if (e.status === 401 || e.status === 403 || e.status === 0) throw e; }
-    logProg(`Checklist complete campionate: ${done.length}/${n}`);
-    await sleep(150);
+function pruneCaches() {
+  const cutoff = ymd(new Date(Date.now() - 35 * 864e5));
+  for (const k of Object.keys(feedCache)) if (k.split('|')[1] < cutoff) delete feedCache[k];
+  const ids = Object.keys(clStore);
+  if (ids.length > 600) for (const id of ids.slice(0, ids.length - 600)) delete clStore[id];
+  LS.set('feed', feedCache); LS.set('cls', clStore);
+}
+
+// Checklists submitted on one day in one region: [subId, locId, lat, lng]
+async function dayFeed(reg, d) {
+  const k = reg + '|' + ymd(d), past = ymd(d) < ymd(new Date());
+  if (past && feedCache[k]) return feedCache[k];
+  const f = await api(`product/lists/${reg}/${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`, { maxResults: 200 });
+  const rows = (f || []).filter(c => c.subId).map(c => {
+    const L = c.loc || {}, lat = L.latitude ?? L.lat, lng = L.longitude ?? L.lng;
+    return [c.subId, c.locId || L.locId || '', lat == null ? null : +lat, lng == null ? null : +lng];
+  });
+  if (past) feedCache[k] = rows;
+  return rows;
+}
+
+async function summary(id) {
+  if (clStore[id]) return clStore[id];
+  const v = await getChecklist(id);
+  const s = { a: !!(v && v.allObsReported), s: [...new Set(((v && v.obs) || []).filter(o => o.exoticCategory !== 'X').map(o => o.speciesCode))] };
+  clStore[id] = s;
+  return s;
+}
+
+async function sampleZone(center, r, regions, hsIn, n) {
+  const today = new Date(), seen = new Set(), cands = [];
+  let days = 0;
+  for (let b = 0; b < 21; b++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - b);
+    for (const reg of regions) {
+      const cached = !!feedCache[reg + '|' + ymd(d)];
+      try {
+        for (const [id, loc, lat, lng] of await dayFeed(reg, d)) {
+          if (seen.has(id)) continue;
+          const inZone = lat != null && lng != null ? km(center, { lat, lng }) <= r : hsIn.has(loc);
+          if (inZone) { seen.add(id); cands.push({ id, loc, b }); }
+        }
+      } catch (e) { if (fatal(e)) throw e; }
+      if (!cached) await sleep(80);
+    }
+    days = b + 1;
+    logProg(`Giorni analizzati: ${days} · checklist trovate nella zona: ${cands.length}`);
+    if (b >= 6 && cands.length >= n * 2) break;
   }
   endProg();
-  await loadTax(done.flatMap(v => (v.obs || []).map(o => o.speciesCode)));
-  const counts = {}, sizes = [];
-  for (const v of done) {
-    const set = new Set((v.obs || []).filter(o => o.exoticCategory !== 'X').map(o => toSp(o.speciesCode)).filter(Boolean));
-    sizes.push(set.size);
-    for (const s of set) counts[s] = (counts[s] || 0) + 1;
+  if (cands.length < Math.min(n, 6)) {
+    for (const loc of [...hsIn].slice(0, 6)) {
+      try {
+        for (const c of (await api(`product/lists/${loc}`, { maxResults: 30 })) || []) {
+          if (!c.subId || seen.has(c.subId)) continue;
+          const dd = parseLocal(c.isoObsDate) || new Date(Date.parse(c.obsDt));
+          const age = (Date.now() - dd) / 864e5;
+          if (isNaN(age) || age > 30) continue;
+          seen.add(c.subId); cands.push({ id: c.subId, loc, b: Math.floor(age) });
+        }
+      } catch (e) { if (fatal(e)) throw e; }
+    }
   }
-  return { n: done.length, counts, median: median(sizes), max: sizes.length ? Math.max(...sizes) : 0 };
+  // Rotate between locations, most recent first, so no single place dominates.
+  const groups = {};
+  for (const c of cands.sort((x, y) => x.b - y.b)) (groups[c.loc || c.id] ||= []).push(c);
+  const keys = Object.keys(groups).sort(() => Math.random() - .5), order = [];
+  for (let i = 0; order.length < cands.length; i++) for (const k of keys) if (groups[k][i]) order.push(groups[k][i]);
+  const done = [], locs = new Set();
+  let tries = 0;
+  for (const c of order) {
+    if (done.length >= n || tries >= n * 3) break;
+    tries++;
+    const cached = !!clStore[c.id];
+    try { const s = await summary(c.id); if (s.a) { done.push(s); locs.add(c.loc || c.id); } } catch (e) { if (fatal(e)) throw e; }
+    logProg(`Checklist complete campionate: ${done.length}/${n}`);
+    if (!cached) await sleep(120);
+  }
+  endProg();
+  pruneCaches();
+  await loadTax(done.flatMap(s => s.s));
+  const counts = {}, sizes = [];
+  for (const s of done) {
+    const set = new Set(s.s.map(toSp).filter(Boolean));
+    sizes.push(set.size);
+    for (const x of set) counts[x] = (counts[x] || 0) + 1;
+  }
+  return { n: done.length, counts, median: median(sizes), max: sizes.length ? Math.max(...sizes) : 0, locs: locs.size, days };
 }
 
 function pickTargets(pool, fr) {
-  const f = c => fr.n ? (fr.counts[c] || 0) / fr.n : null;
+  const ok = fr.n >= 3, K = c => fr.counts[c] || 0, F = c => fhat(K(c), fr.n);
   const daysAgo = s => { const d = parseLocal(s); return d ? (Date.now() - d) / 864e5 : 99; };
-  const used = new Set(), out = [];
-  const cands = fr.n >= 3 ? [
-    pool.filter(p => f(p.c) >= .30 && f(p.c) <= .90),
-    pool.filter(p => f(p.c) >= .12 && f(p.c) < .30),
-    pool.filter(p => f(p.c) > 0 && f(p.c) < .12).concat(pool.filter(p => f(p.c) === 0 && daysAgo(p.last) <= 10))
+  const cands = ok ? [
+    pool.filter(p => F(p.c) >= .35 && F(p.c) <= .95),
+    pool.filter(p => F(p.c) >= .10 && F(p.c) < .35),
+    pool.filter(p => F(p.c) < .10 && K(p.c) > 0)
   ] : [pool, pool, pool];
+  if (ok && !cands[2].length) cands[2] = pool.filter(p => !K(p.c) && daysAgo(p.last) <= 10);
+  const used = new Set(), out = [];
   TIERS.forEach((t, i) => {
     let list = cands[i].filter(p => !used.has(p.c));
     if (!list.length) list = (cands[i + 1] || cands[i - 1] || pool).filter(p => !used.has(p.c));
@@ -375,48 +446,51 @@ function pickTargets(pool, fr) {
     if (!list.length) return;
     const p = list[Math.floor(Math.random() * list.length)];
     used.add(p.c);
-    out.push({ c: p.c, n: p.n, s: p.s, last: p.last, tier: t.k, lab: fr.n >= 3 ? t.lab : 'Target', pts: fr.n >= 3 ? t.pts : 25, f: f(p.c), k: fr.counts[p.c] || 0 });
+    const f = ok ? F(p.c) : null;
+    out.push({ c: p.c, n: p.n, s: p.s, last: p.last, tier: t.k, lab: ok ? t.lab : 'Target', pts: ok ? ptsFor(f) : 25, f, k: K(p.c) });
   });
   return out;
 }
 
 async function roll() {
   if (busy) return;
-  if (!key) { clearLog(); log('Prima salva la chiave API eBird.', 'bad'); return; }
+  clearLog(); notice('');
+  if (!key) { log('Prima salva la chiave API eBird.', 'bad'); return; }
   const pos = parsePos($('#pos').value);
-  clearLog();
   if (!pos) { log('Inserisci la posizione come "lat, lng" oppure usa il GPS.', 'bad'); return; }
   LS.set('pos', $('#pos').value);
   const cfg = { travel: +$('#travel').value, areaPref: $('#areaPref').value, diff: document.querySelector('input[name=diff]:checked').value, sample: +$('#sample').value };
   LS.set('cfg', cfg);
   busy = true; setBusy(true);
   try {
-    log(`Cerco hotspot visitati negli ultimi 30 giorni entro ${cfg.travel} km…`);
+    log(`Cerco i punti di riferimento (hotspot attivi negli ultimi 30 giorni) entro ${cfg.travel} km…`);
     let hs = await api('ref/hotspot/geo', { lat: pos.lat.toFixed(2), lng: pos.lng.toFixed(2), dist: cfg.travel, back: 30, fmt: 'json' });
     hs = (hs || []).filter(h => h.locId && typeof h.lat === 'number');
     const all = hs.slice();
     hs = hs.filter(h => (h.numSpeciesAllTime ?? 50) >= 25);
     if (!hs.length) throw new Error('Nessun hotspot attivo con almeno 25 specie storiche in questo raggio. Prova ad allargarlo.');
-    log(`${hs.length} hotspot candidati.`);
     const types = cfg.areaPref === 'rand' ? AREAS : AREAS.filter(a => a.k === cfg.areaPref);
     for (let tries = 0; tries < 5 && hs.length; tries++) {
       const h = pick(hs, x => Math.sqrt(x.numSpeciesAllTime || 36));
-      const a = pick(types, t => t.w);
-      log(`Estratto: ${h.locName} · ${a.lab.toLowerCase()}. Scarico le osservazioni degli ultimi 30 giorni…`);
-      const pool = await getPool(h, a);
-      if (pool.length < 12) { log(`Solo ${pool.length} specie nel pool: troppo poche, ritiro.`); hs = hs.filter(x => x !== h); continue; }
-      log(`Pool: ${pool.length} specie. Campiono le checklist complete recenti…`);
-      const fr = await sampleFreq(h, a, all, cfg.sample);
+      const a = pick(types.length ? types : AREAS, t => t.w);
+      const center = { lat: h.lat, lng: h.lng };
+      log(`Estratta: ${a.lab.toLowerCase()} attorno a ${h.locName}. Scarico le osservazioni di tutta la zona negli ultimi 30 giorni…`);
+      const pool = await getPool(center, a.r);
+      if (pool.length < 12) { log(`Solo ${pool.length} specie nella zona: troppo poche, ritiro.`); hs = hs.filter(x => x !== h); continue; }
+      const hsIn = all.filter(x => km(center, x) <= a.r);
+      const regions = [...new Set([h.subnational2Code, ...hsIn.map(x => x.subnational2Code)].filter(Boolean))].slice(0, 3);
+      log(`Pool: ${pool.length} specie. Raccolgo le checklist della zona, da tutte le località…`);
+      const fr = await sampleZone(center, a.r, regions.length ? regions : [h.subnational1Code], new Set(hsIn.map(x => x.locId)), cfg.sample);
+      log(`Campione: ${fr.n} checklist complete da ${fr.locs} località, ultimi ${fr.days} giorni.`);
       const D = DIFF[cfg.diff], P = pool.length;
       let N = Math.round(P * rand(D.lo, D.hi));
       if (fr.n >= 3) N = Math.max(N, Math.ceil(fr.median * D.floor));
       N = Math.max(5, Math.min(N, Math.floor(P * .9)));
       C = {
-        v: 1, created: new Date().toISOString(), phase: 'rolled', diff: cfg.diff,
-        me: pos, travel: cfg.travel,
+        v: 2, created: new Date().toISOString(), phase: 'rolled', diff: cfg.diff, me: pos, travel: cfg.travel,
         hotspot: { locId: h.locId, name: h.locName, lat: h.lat, lng: h.lng, sub2: h.subnational2Code || h.subnational1Code || '', allTime: h.numSpeciesAllTime ?? null, dist: Math.round(km(pos, h) * 10) / 10 },
         area: { k: a.k, lab: a.lab, r: a.r, m: a.m },
-        N, P, pool, fr: { n: fr.n, counts: fr.counts, median: fr.median, max: fr.max },
+        N, P, pool, fr,
         targets: pickTargets(pool, fr), start: null, end: null, cls: []
       };
       save();
@@ -425,7 +499,7 @@ async function roll() {
       $('#chBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    throw new Error('Non ho trovato un\'area con abbastanza dati recenti. Prova ad allargare il raggio.');
+    throw new Error('Non ho trovato una zona con abbastanza dati recenti. Prova ad allargare il raggio.');
   } catch (e) {
     log(e.message || String(e), 'bad');
   } finally { busy = false; setBusy(false); }
@@ -437,8 +511,8 @@ function setBusy(b) { for (const id of ['#rollBtn', '#rerollBtn', '#rerollTg', '
 async function locate(v) {
   try {
     const h = await api('ref/hotspot/info/' + v.locId);
-    if (h && h.latitude != null) return { name: h.name || v.locId, lat: +h.latitude, lng: +h.longitude, hot: true };
-  } catch (e) { if (e.status === 401 || e.status === 403 || e.status === 0) throw e; }
+    if (h && h.latitude != null) return { name: h.name || v.locId, lat: +h.latitude, lng: +h.longitude };
+  } catch (e) { if (fatal(e)) throw e; }
   try {
     const d = (v.obsDt || '').slice(0, 10).split('-');
     const region = C.hotspot.sub2 || v.subnational1Code;
@@ -447,9 +521,9 @@ async function locate(v) {
       const e = (feed || []).find(x => x.subId === v.subId);
       const L = e && e.loc;
       const lat = L && (L.latitude ?? L.lat), lng = L && (L.longitude ?? L.lng);
-      if (lat != null && lng != null) return { name: L.name || L.locName || v.locId, lat: +lat, lng: +lng, hot: false };
+      if (lat != null && lng != null) return { name: L.name || L.locName || v.locId, lat: +lat, lng: +lng };
     }
-  } catch (e) { if (e.status === 401 || e.status === 403 || e.status === 0) throw e; }
+  } catch (e) { if (fatal(e)) throw e; }
   return null;
 }
 
@@ -471,8 +545,8 @@ async function verify(id) {
     const L = await locate(v);
     if (L) {
       r.place = L.name; r.dist = Math.round(km(C.hotspot, L) * 10) / 10;
-      if (r.dist > C.area.r + .25) { r.ok = false; r.iss.push(`a ${it(r.dist)} km dal centro: fuori area`); }
-    } else { r.unv = true; r.inc = false; r.place = v.locId; r.iss.push('luogo personale senza coordinate da eBird: spunta solo se eri nell\'area'); }
+      if (r.dist > C.area.r + .25) { r.ok = false; r.iss.push(`a ${it(r.dist)} km dal centro: fuori zona`); }
+    } else { r.unv = true; r.inc = false; r.place = v.locId; r.iss.push('luogo personale senza coordinate da eBird: spunta solo se eri nella zona'); }
   }
   await loadTax((v.obs || []).map(o => o.speciesCode));
   r.sp = [...new Set((v.obs || []).filter(o => o.exoticCategory !== 'X').map(o => toSp(o.speciesCode)).filter(Boolean))];
@@ -480,17 +554,18 @@ async function verify(id) {
   return r;
 }
 
-async function addChecklists() {
-  if (busy) return;
-  const ids = [...new Set(($('#clIn').value.match(/S\d{5,}/g) || []))].filter(id => !C.cls.some(c => c.id === id));
+// Returns the checklist records for the given ids (new or already present).
+async function addIds(ids) {
+  const fresh = ids.filter(id => !C.cls.some(c => c.id === id));
   const msg = $('#clLog');
-  if (!ids.length) { msg.textContent = 'Nessun nuovo codice checklist trovato (formato S123456789).'; return; }
+  if (!fresh.length) { msg.textContent = ids.length ? 'Checklist già aggiunte.' : 'Nessun codice checklist trovato (formato S123456789).'; return C.cls.filter(c => ids.includes(c.id)); }
+  if (busy) { msg.textContent = 'Attendi: sto già interrogando eBird.'; return []; }
   busy = true; setBusy(true);
   try {
-    for (const id of ids) {
+    for (const id of fresh) {
       msg.textContent = `Verifico ${id}…`;
       try { C.cls.push(await verify(id)); }
-      catch (e) { if (e.status === 401 || e.status === 403 || e.status === 0) throw e; C.cls.push({ id, ok: false, inc: false, iss: ['checklist non trovata o non leggibile'], sp: [], dt: '', place: '' }); }
+      catch (e) { if (fatal(e)) throw e; C.cls.push({ id, ok: false, inc: false, iss: ['checklist non trovata o non leggibile'], sp: [], dt: '', place: '' }); }
       save(); renderActive();
       await sleep(150);
     }
@@ -498,7 +573,9 @@ async function addChecklists() {
     $('#clIn').value = '';
   } catch (e) { msg.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
   finally { busy = false; setBusy(false); }
+  return C.cls.filter(c => ids.includes(c.id));
 }
+const idsIn = txt => [...new Set((txt || '').match(/S\d{5,}/g) || [])];
 
 /* ---------- scoring ---------- */
 function score() {
@@ -520,23 +597,26 @@ function score() {
 /* ---------- render ---------- */
 function save() { LS.set('challenge', C); }
 function freqText(t) {
-  if (t.f == null) return 'frequenza non disponibile (poche checklist complete)';
-  if (!t.k) { const d = parseLocal(t.last); return `assente dalle ${C.fr.n} checklist campionate` + (d ? ` · ultima segnalazione ${pad(d.getDate())}/${pad(d.getMonth() + 1)}` : ''); }
-  return `in ${t.k} checklist su ${C.fr.n} (${Math.round(t.f * 100)}%)`;
+  if (t.f == null) return 'frequenza non disponibile (poche checklist complete nella zona)';
+  if (!t.k) { const d = parseLocal(t.last); return `assente dalle ${C.fr.n} checklist del campione` + (d ? ` · ultima segnalazione nella zona ${pad(d.getDate())}/${pad(d.getMonth() + 1)}` : ''); }
+  return `in ${t.k} di ${C.fr.n} checklist della zona · frequenza stimata ${Math.round(t.f * 100)}%`;
 }
 
 function renderChallenge() {
   const h = C.hotspot;
   $('#chTitle').textContent = C.phase === 'rolled' ? 'La tua sfida' : 'Sfida';
-  $('#chWhere').innerHTML = `<h3>${esc(h.name)}</h3><p><strong>${esc(C.area.lab)}</strong> · a ${esc(it(h.dist))} km da te</p>
-    <div class="links"><a href="https://ebird.org/hotspot/${encodeURIComponent(h.locId)}" target="_blank" rel="noopener">Hotspot su eBird</a><a href="https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}" target="_blank" rel="noopener">Apri in Maps</a></div>`;
+  const zone = C.area.r === 0
+    ? `<h3>${esc(h.name)}</h3><p><strong>Solo questo hotspot</strong> · a ${esc(it(h.dist))} km da te</p>`
+    : `<h3>${esc(C.area.lab)} attorno a ${esc(h.name)}</h3><p>Centro a ${esc(it(h.dist))} km da te. Vale ogni località entro ${C.area.r} km dal centro, hotspot o personale.</p>`;
+  $('#chWhere').innerHTML = zone + `<div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}" target="_blank" rel="noopener">Centro in Maps</a><a href="https://ebird.org/hotspot/${encodeURIComponent(h.locId)}" target="_blank" rel="noopener">Hotspot di riferimento su eBird</a></div>`;
   $('#chN').textContent = C.N;
-  const chips = [`Difficoltà ${DIFF[C.diff].lab.toLowerCase()} ×${it(DIFF[C.diff].m)}`, `Area ×${it(C.area.m)}`, `Pool 30 giorni: ${C.P} specie`];
-  if (C.fr.n) chips.push(`Mediana per checklist: ${it(C.fr.median)} (${C.fr.n} campionate)`);
-  if (h.allTime) chips.push(`Hotspot: ${h.allTime} specie storiche`);
+  const chips = [`Difficoltà ${DIFF[C.diff].lab.toLowerCase()} ×${it(DIFF[C.diff].m)}`, `Zona ×${it(C.area.m)}`, `Pool 30 giorni: ${C.P} specie`];
+  if (C.fr.n) chips.push(`Campione: ${C.fr.n} checklist complete` + (C.fr.locs ? ` da ${C.fr.locs} località` : ''));
+  if (C.fr.n) chips.push(`Mediana per checklist: ${it(C.fr.median)} specie`);
   $('#chChips').innerHTML = chips.map(c => `<span class="chip">${esc(c)}</span>`).join('');
   const sc = C.phase !== 'rolled' ? score() : null;
-  $('#chTargets').innerHTML = C.targets.map(t => `<li class="${t.tier}${sc && sc.sp.has(t.c) ? ' hit' : ''}"><span class="nm">${sc && sc.sp.has(t.c) ? '✓ ' : ''}${esc(t.n)}</span><span class="pt">+${t.pts}</span><span class="sc">${esc(t.s)}</span><span class="fq">${esc(t.lab)} · ${esc(freqText(t))}</span></li>`).join('');
+  const tg = [...C.targets].sort((a, b) => a.pts - b.pts);
+  $('#chTargets').innerHTML = tg.map(t => `<li class="${t.tier}${sc && sc.sp.has(t.c) ? ' hit' : ''}"><span class="nm">${sc && sc.sp.has(t.c) ? '✓ ' : ''}${esc(t.n)}</span><span class="pt">+${t.pts}</span><span class="sc">${esc(t.s)}</span><span class="fq">${esc(t.lab)} · ${esc(freqText(t))}</span></li>`).join('');
   $('#chActions').classList.toggle('hide', C.phase !== 'rolled');
 }
 
@@ -546,10 +626,11 @@ function renderActive() {
   $('#actWindow').textContent = `Finestra: dal ${fmtDT(s)} al ${fmtDT(e)}`;
   $('#actS').textContent = sc.S; $('#actN').textContent = C.N;
   $('#actBar').style.width = Math.min(100, 100 * sc.S / C.N) + '%';
+  $('#actScore').textContent = `Punteggio attuale: ${sc.total} (target presi ${sc.tg.filter(t => t.hit).length}/${sc.tg.length}, moltiplicatore ×${it(sc.mult)})`;
   $('#clList').innerHTML = C.cls.map((c, i) => `<li><div class="top"><a href="https://ebird.org/checklist/${encodeURIComponent(c.id)}" target="_blank" rel="noopener"><strong>${esc(c.id)}</strong></a><span class="${c.ok ? (c.unv && !c.inc ? 'warn' : 'ok') : 'bad'}">${c.ok ? (c.unv ? 'da confermare' : 'valida') : 'non valida'} · ${c.sp.length} specie</span></div>
     <div class="hint" style="margin:0">${esc(c.dt)}${c.place ? ' · ' + esc(c.place) : ''}${c.dist != null ? ' · ' + esc(it(c.dist)) + ' km dal centro' : ''}${c.user ? ' · ' + esc(c.user) : ''}</div>
     ${c.iss.length ? `<div class="iss ${c.ok ? 'warn' : 'bad'}">${c.iss.map(esc).join(' · ')}</div>` : ''}
-    ${c.ok && c.unv ? `<label><input type="checkbox" data-inc="${i}" ${c.inc ? 'checked' : ''}> Ero nell'area: includila</label>` : ''}
+    ${c.ok && c.unv ? `<label><input type="checkbox" data-inc="${i}" ${c.inc ? 'checked' : ''}> Ero nella zona: includila</label>` : ''}
     <button class="btn" data-del="${i}" style="min-height:36px;padding:2px 10px;margin-top:6px">Rimuovi</button></li>`).join('');
   const pool = new Set(C.pool.map(p => p.c));
   $('#spList').innerHTML = [...sc.sp].map(c => `<li class="${pool.has(c) ? '' : 'new'}">${esc(spName(c))}</li>`).join('');
@@ -565,11 +646,18 @@ function tickTimer() {
   $('#timer').textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
 }
 
+function resultText() {
+  const r = score();
+  return [`Checklist Challenge · ${C.area.r ? C.area.lab.toLowerCase() + ' attorno a ' : ''}${C.hotspot.name}`, `Difficoltà ${DIFF[C.diff].lab.toLowerCase()} · obiettivo ${r.N} specie · trovate ${r.S}`,
+    'Target: ' + r.tg.map(t => `${t.hit ? '✓' : '✗'} ${t.n}`).join(', '), `Punteggio: ${r.total}`,
+    'Checklist: ' + C.cls.filter(x => x.ok && x.inc).map(x => 'ebird.org/checklist/' + x.id).join(' '), 'Dati: eBird.org'].join('\n');
+}
+
 function renderResult() {
   const r = score();
   $('#resTitle').textContent = r.S >= r.N ? 'Obiettivo raggiunto' : 'Obiettivo mancato';
   $('#resScore').textContent = r.total;
-  $('#resLine').textContent = `${r.S} specie su ${r.N} · ${C.hotspot.name}, ${C.area.lab.toLowerCase()}`;
+  $('#resLine').textContent = `${r.S} specie su ${r.N} · ${C.area.r ? C.area.lab.toLowerCase() + ' attorno a ' : ''}${C.hotspot.name}`;
   const rows = [
     ['Completamento', r.base],
     ['Oltre l\'obiettivo' + (r.extra ? ` (${r.S - r.N} specie)` : ''), r.extra],
@@ -577,7 +665,7 @@ function renderResult() {
     ['Tutti e 3 i target', r.all ? 25 : 0],
     [`Fuori pool (${r.out.length})` + (r.out.length ? ': ' + r.out.map(spName).join(', ') : ''), r.out.length * 3],
     ['Totale grezzo', r.raw],
-    [`Moltiplicatore (area ×${it(C.area.m)} · difficoltà ×${it(DIFF[C.diff].m)})`, '×' + it(r.mult)]
+    [`Moltiplicatore (zona ×${it(C.area.m)} · difficoltà ×${it(DIFF[C.diff].m)})`, '×' + it(r.mult)]
   ];
   $('#resBd').innerHTML = rows.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
 }
@@ -591,12 +679,24 @@ function render() {
   $('#chBox').classList.toggle('hide', ph === 'none');
   $('#actBox').classList.toggle('hide', ph !== 'active');
   $('#resBox').classList.toggle('hide', ph !== 'done');
+  clearInterval(tick);
   if (ph === 'none') return;
   renderChallenge();
-  if (ph === 'active') renderActive();
+  if (ph === 'active') { renderActive(); tick = setInterval(tickTimer, 1000); }
   if (ph === 'done') renderResult();
-  clearInterval(tick);
-  if (ph === 'active') tick = setInterval(tickTimer, 1000);
+}
+
+/* ---------- shared checklists ---------- */
+async function receiveShare(ids) {
+  if (!ids.length) { notice('Nel contenuto condiviso non trovo un codice di checklist eBird (S seguito da numeri).'); return; }
+  if (!key) { notice('Salva prima la chiave API eBird, poi condividi di nuovo la checklist.'); return; }
+  if (!C || !C.start) { notice('Nessuna sfida in corso: avviane una, poi condividi la checklist.'); return; }
+  if (C.phase === 'done') { C.phase = 'active'; save(); render(); }
+  notice(`Checklist ricevuta (${ids.join(', ')}): la verifico su eBird…`, true);
+  $('#actBox').scrollIntoView({ block: 'start' });
+  const got = await addIds(ids);
+  const sc = score();
+  notice(got.map(c => `${c.id}: ${c.ok ? (c.unv && !c.inc ? 'da confermare' : 'valida') + `, ${c.sp.length} specie` : 'non valida (' + (c.iss[0] || 'errore') + ')'}`).join(' · ') + ` · totale ${sc.S}/${C.N} specie, punteggio ${sc.total}`, true);
 }
 
 /* ---------- events ---------- */
@@ -614,34 +714,49 @@ $('#rollBtn').addEventListener('click', roll);
 $('#rerollBtn').addEventListener('click', roll);
 $('#rerollTg').addEventListener('click', () => { C.targets = pickTargets(C.pool, C.fr); save(); renderChallenge(); });
 $('#startBtn').addEventListener('click', () => { const s = new Date(); C.start = s.toISOString(); C.end = new Date(s.getTime() + 864e5).toISOString(); C.phase = 'active'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-$('#clBtn').addEventListener('click', addChecklists);
+$('#clBtn').addEventListener('click', () => addIds(idsIn($('#clIn').value)));
 $('#clList').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { C.cls.splice(+d.dataset.del, 1); save(); renderActive(); } });
 $('#clList').addEventListener('change', e => { const d = e.target.closest('[data-inc]'); if (d) { C.cls[+d.dataset.inc].inc = d.checked; save(); renderActive(); } });
-$('#endBtn').addEventListener('click', () => { C.phase = 'done'; save(); render(); $('#resBox').scrollIntoView({ behavior: 'smooth' }); });
+$('#endBtn').addEventListener('click', () => { C.phase = 'done'; save(); render(); notice(''); $('#resBox').scrollIntoView({ behavior: 'smooth' }); });
 $('#backBtn').addEventListener('click', () => { C.phase = 'active'; save(); render(); });
-$('#newBtn').addEventListener('click', () => { C = null; LS.set('challenge', null); clearLog(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+$('#newBtn').addEventListener('click', () => { C = null; LS.set('challenge', null); clearLog(); notice(''); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 $('#abandon').addEventListener('click', e => {
   const b = e.currentTarget;
   if (b.dataset.sure) { C = null; LS.set('challenge', null); render(); b.textContent = 'Abbandona la sfida'; delete b.dataset.sure; }
   else { b.dataset.sure = '1'; b.textContent = 'Tocca di nuovo per confermare'; setTimeout(() => { b.textContent = 'Abbandona la sfida'; delete b.dataset.sure; }, 4000); }
 });
 $('#copyBtn').addEventListener('click', async () => {
-  const r = score();
-  const txt = [`Checklist Challenge · ${C.hotspot.name} (${C.area.lab.toLowerCase()})`, `Difficoltà ${DIFF[C.diff].lab.toLowerCase()} · obiettivo ${r.N} specie · trovate ${r.S}`,
-    'Target: ' + r.tg.map(t => `${t.hit ? '✓' : '✗'} ${t.n}`).join(', '), `Punteggio: ${r.total}`,
-    'Checklist: ' + C.cls.filter(x => x.ok && x.inc).map(x => 'ebird.org/checklist/' + x.id).join(' '), 'Dati: eBird.org'].join('\n');
+  const txt = resultText();
+  if (navigator.share) { try { await navigator.share({ title: 'Checklist Challenge', text: txt }); $('#copyMsg').textContent = ''; return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(txt); $('#copyMsg').textContent = 'Copiato negli appunti.'; }
   catch (e) { $('#copyMsg').textContent = txt; }
 });
 
+/* ---------- install ---------- */
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (!standalone && !LS.get('noInstall', false) && location.protocol === 'https:') $('#installBox').classList.remove('hide');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('#installBtn').classList.remove('hide'); });
+$('#installBtn').addEventListener('click', async () => { if (!deferredInstall) return; deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; $('#installBtn').classList.add('hide'); });
+$('#installHide').addEventListener('click', () => { LS.set('noInstall', true); $('#installBox').classList.add('hide'); });
+addEventListener('appinstalled', () => $('#installBox').classList.add('hide'));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
 /* ---------- boot ---------- */
 const cfg = LS.get('cfg', null);
 if (cfg) {
-  $('#travel').value = String(cfg.travel); $('#areaPref').value = cfg.areaPref; $('#sample').value = String(cfg.sample);
+  $('#travel').value = String(cfg.travel);
+  $('#areaPref').value = AREAS.some(a => a.k === cfg.areaPref) ? cfg.areaPref : 'rand';
+  $('#sample').value = ['15', '25', '40'].includes(String(cfg.sample)) ? String(cfg.sample) : '25';
   const r = document.querySelector(`input[name=diff][value="${cfg.diff}"]`); if (r) r.checked = true;
 }
 $('#pos').value = LS.get('pos', '');
 render();
+const q = new URLSearchParams(location.search);
+const sharedTxt = ['title', 'text', 'url'].map(k => q.get(k) || '').join(' ').trim();
+if (sharedTxt) {
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  receiveShare(idsIn(sharedTxt));
+}
 }
 </script>
 </body>
