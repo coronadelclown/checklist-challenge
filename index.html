@@ -63,7 +63,7 @@ header .scene{position:absolute;right:-10px;bottom:-4px;width:260px;height:130px
   </svg>
   <div class="in">
     <img src="logo.png" alt="Logo Capreolus: testa di capriolo su cerchio ocra">
-    <div><p class="eyebrow">Capreolus</p><h1>Checklist Challenge</h1><p>24 ore, una zona tirata a sorte vicino a te, un numero di specie da raggiungere. Dati live da eBird.</p></div>
+    <div><p class="eyebrow">Capreolus</p><h1>Checklist Challenge</h1><p>24 ore, una zona intorno a te, un numero di specie da raggiungere e tre target a sorte. Dati live da eBird.</p></div>
   </div>
 </header>
 
@@ -217,7 +217,7 @@ textarea{min-height:90px;resize:vertical}
     <summary>Come funziona</summary>
     <ol>
       <li><strong>Imposta.</strong> Indica dove sei, quanto sei disposto a spostarti e la difficoltà.</li>
-      <li><strong>Tira i dadi.</strong> La app estrae una zona vicino a te e, dai dati eBird degli ultimi 30 giorni, un obiettivo di specie e 3 specie target da 10, 30 e 50 punti. A volte esce anche una rarità da 100 punti. Se la sfida non ti convince puoi rilanciare la zona o solo i target.</li>
+      <li><strong>Tira i dadi.</strong> La app disegna la zona intorno a te, senza contare il mare aperto, e dai dati eBird degli ultimi 30 giorni estrae un obiettivo di specie e 3 specie target da 10, 30 e 50 punti. A volte esce anche una rarità da 100 punti. Se la sfida non ti convince puoi rilanciarla o cambiare solo i target.</li>
       <li><strong>Avvia le 24 ore.</strong> Da quel momento hai un giorno per fare birdwatching nella zona e registrare le checklist su eBird.</li>
       <li><strong>Manda le checklist.</strong> Condividile dall'app eBird verso Capreolus App o incollane il link. La app controlla data, ora e posizione e conta ogni specie una volta sola.</li>
       <li><strong>Chiudi e guarda il punteggio.</strong> Fino a 100 punti per l'obiettivo, +5 per ogni specie in più, i punti dei target e della rarità, un bonus se prendi tutti e tre i target e +3 per ogni specie non segnalata di recente nella zona. Il totale si moltiplica per la difficoltà (×1, ×1,25, ×1,5). Alla fine ricevi un voto da D a S+ e una card da condividere.</li>
@@ -518,7 +518,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
     <tr><td>Target difficile (50 punti)</td><td>10–25%</td><td>5–12%</td><td>2–6%</td></tr>
     <tr><td>Moltiplicatore</td><td>×1</td><td>×1,25</td><td>×1,5</td></tr>
   </table>
-  <p><strong>La zona.</strong> Il raggio dipende solo dalla difficoltà e da quanto vuoi spostarti, con una piccola variazione casuale (minimo 1 km, massimo 25 km). Il centro viene tirato a sorte in modo che l'intera zona resti entro la tua distanza massima. Per non finire in un posto senza dati, nella maggior parte dei tiri parte da una località con segnalazioni eBird recenti (hotspot o luogo personale, con la stessa probabilità) e viene poi spostato a caso.</p>
+  <p><strong>La zona.</strong> È un cerchio centrato sulla tua posizione. Il raggio dipende dalla difficoltà e da quanto vuoi spostarti, con una piccola variazione casuale (minimo 1 km, massimo 25 km). Se intorno a te ci sono pochi dati eBird recenti, il cerchio si allarga a ogni nuovo tentativo, senza mai superare la tua distanza massima. <strong>Il mare aperto non conta:</strong> se una parte del cerchio cade in mare, il raggio si allarga finché la terraferma è pari a quella di un cerchio intero, sempre entro la tua distanza massima. Segnalazioni e checklist in mare aperto (oltre circa 1 km dalla costa) restano fuori dalla zona; spiagge, porti e seawatching da terra valgono. La costa viene da Natural Earth 1:10m (pubblico dominio), una carta semplificata: è precisa a qualche centinaio di metri, per questo il margine di 1 km.</p>
   <p><strong>Le specie della zona.</strong> Il "pool" comprende tutte le osservazioni pubbliche e validate degli ultimi 30 giorni nella zona: hotspot e luoghi personali, checklist complete, incomplete e occasionali. Restano fuori gli uccelli salvati solo in Merlin, che non entrano nei dati pubblici eBird, e le specie che eBird nasconde come sensibili.</p>
   <p><strong>L'obiettivo.</strong> La app pesca a caso gruppi di checklist complete fatte nella zona e conta quante specie diverse raccolgono insieme: è quanto trova chi fa un giro di 3, 4 o 5 checklist nella zona. Se le checklist complete sono meno di 6 usa una quota del pool (30–40%, 40–55%, 55–70%).</p>
   <p><strong>La frequenza dei target.</strong> Si calcola sulle checklist complete, come nei grafici a barre di eBird, ed è una media pesata tra la zona e i suoi dintorni (entro 30 km, o 4 volte il raggio): (presenze nella zona + 6 × frequenza nei dintorni) / (checklist della zona + 6). Con poche checklist nella zona pesano di più i dintorni, così una specie comunissima non diventa "rara" solo perché il campione locale è piccolo. Le checklist però si concentrano nei luoghi da birdwatching (zone umide, parchi, montagna) e sottostimano le specie di paesi e campagne, come la tortora dal collare. Per questo la app conta anche in quante località della zona la specie è stata segnalata negli ultimi 30 giorni, rispetto a tutte le località con segnalazioni: se è diffusa ovunque, quella quota fa da minimo alla sua frequenza e non può diventare un target difficile. Ogni target deve comparire in almeno una checklist completa del campione (della zona o della provincia): una specie mai registrata, per esempio un vagante, non può essere un target. Se in una fascia non c'è nessuna specie, la app sceglie quella con la frequenza più vicina e lo segnala.</p>
@@ -689,9 +689,68 @@ function parsePos(s) {
 
 /* ---------- zone data ---------- */
 // Every public eBird report in the circle: hotspots and personal locations, any checklist type.
-async function getPool(center, r) {
+/* ---------- land and sea ----------
+   Coastline from Natural Earth 1:10m land and minor islands (public domain), rasterised in 1° cells at
+   512 px per degree (folder land/). index.txt has one row per degree of latitude from 89 down to -90 and one
+   character per degree of longitude from -180: 0 sea, 1 land, 2 coast (cell image land/LAT_LNG.png). */
+const LAND = { idx: null, cells: new Map() }, LPX = 512;
+async function landPrep(c, R) {
+  try {
+    if (!LAND.idx) LAND.idx = (await (await fetch('land/index.txt')).text()).split('\n');
+    const dLa = R / 111 + .03, dLo = R / (111 * Math.max(.2, Math.cos(c.lat * RAD))) + .03, jobs = [];
+    for (let la = Math.floor(c.lat - dLa); la <= Math.floor(c.lat + dLa); la++) for (let lo = Math.floor(c.lng - dLo); lo <= Math.floor(c.lng + dLo); lo++) {
+      const L = ((lo + 180) % 360 + 360) % 360 - 180, k = la + '_' + L;
+      if (LAND.cells.has(k)) continue;
+      const ch = (LAND.idx[89 - la] || '')[L + 180];
+      if (ch !== '2') { LAND.cells.set(k, ch === '0' ? 0 : 1); continue; }
+      LAND.cells.set(k, 1);
+      jobs.push((async () => {
+        const bm = await createImageBitmap(await (await fetch(`land/${k}.png`)).blob());
+        const cv = document.createElement('canvas'); cv.width = cv.height = LPX;
+        const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(bm, 0, 0);
+        LAND.cells.set(k, x.getImageData(0, 0, LPX, LPX).data);
+      })().catch(() => {}));
+    }
+    await Promise.all(jobs);
+    return true;
+  } catch (e) { return false; }
+}
+function isLand(p) {
+  const la = Math.floor(p.lat), lo = Math.floor(p.lng), v = LAND.cells.get(la + '_' + (((lo + 180) % 360 + 360) % 360 - 180));
+  if (v === undefined || v === 1) return true;
+  if (v === 0) return false;
+  const x = Math.min(LPX - 1, Math.floor((p.lng - lo) * LPX)), y = Math.min(LPX - 1, Math.floor((la + 1 - p.lat) * LPX));
+  return v[(y * LPX + x) * 4] > 127;
+}
+// Open sea: water here and all around for about 1 km, so beaches, harbours and the simplified coastline still count as land.
+const atSea = p => !isLand(p) && [0, 45, 90, 135, 180, 225, 270, 315].every(b => !isLand(destPoint(p, 1, b)));
+function landShare(c, r) {
+  let n = 0, l = 0;
+  for (let i = -12; i <= 12; i++) for (let j = -12; j <= 12; j++) {
+    if (i * i + j * j > 144) continue;
+    n++;
+    if (!atSea(destPoint(destPoint(c, Math.abs(j) * r / 12, j < 0 ? 180 : 0), Math.abs(i) * r / 12, i < 0 ? 270 : 90))) l++;
+  }
+  return l / n;
+}
+// If part of the circle is open sea, widen it until the land equals a full circle of the nominal radius (within rmax).
+function seaFit(c, r, rmax) {
+  const f0 = landShare(c, r);
+  if (f0 > .97) return { r, sea: 0 };
+  let R = r;
+  for (let k = 0; k < 6 && R < rmax; k++) {
+    const land = landShare(c, R) * R * R;
+    if (land >= r * r * .97) break;
+    R = Math.min(rmax, R * Math.sqrt(r * r / Math.max(land, r * r * .05)));
+  }
+  return { r: Math.min(rmax, half(R)), sea: Math.round((1 - f0) * 100), r0: r };
+}
+
+window.ccLand = { landPrep, isLand, atSea, landShare, seaFit };   // used by the tests
+
+async function getPool(center, r, sea) {
   const obs = await api('data/obs/geo/recent', { lat: center.lat.toFixed(2), lng: center.lng.toFixed(2), dist: Math.max(1, Math.round(r)), back: 30, sppLocale: 'it' });
-  const list = (obs || []).filter(o => o.exoticCategory !== 'X');
+  const list = (obs || []).filter(o => o.exoticCategory !== 'X' && !(sea && typeof o.lat === 'number' && atSea(o)));
   await loadTax(list.map(o => o.speciesCode));
   const map = new Map();
   for (const o of list) {
@@ -756,7 +815,7 @@ async function sampleComplete(cands, n, label) {
   return { n: done.length, counts, sets, locs: locs.size };
 }
 
-async function sampleZone(center, r, regions, hsIn, n) {
+async function sampleZone(center, r, regions, hsIn, n, sea) {
   const today = new Date(), seen = new Set(), zone = [], prov = [], zoneLocs = new Set(), ring = Math.max(30, 4 * r);
   let days = 0;
   for (let b = 0; b < 30; b++) {
@@ -768,7 +827,7 @@ async function sampleZone(center, r, regions, hsIn, n) {
           if (seen.has(id)) continue;
           seen.add(id);
           const d = lat != null && lng != null ? km(center, { lat, lng }) : null;
-          const inZone = d != null ? d <= r : hsIn.has(loc);
+          const inZone = d != null ? d <= r && !(sea && atSea({ lat, lng })) : hsIn.has(loc);
           if (inZone) { zone.push({ id, loc, b }); zoneLocs.add(loc || `${lat},${lng}`); }
           else if (d == null || d <= ring) prov.push({ id, loc, b });
         }
@@ -876,11 +935,11 @@ async function pickTargets(pool, fr, diff, skip = [], ch = C) {
 
 // eBird "notable" reports (flagged by regional reviewers' filters as rare for the place and season),
 // accepted as valid, inside the zone and reported in the last 7 days.
-async function findRarity(center, r) {
+async function findRarity(center, r, sea) {
   let obs;
   try { obs = await api('data/obs/geo/recent/notable', { lat: center.lat.toFixed(2), lng: center.lng.toFixed(2), dist: Math.max(1, Math.ceil(r)), back: 7, detail: 'full', sppLocale: 'it' }); }
   catch (e) { if (fatal(e)) throw e; return null; }
-  const ok = (obs || []).filter(o => o.obsValid === true && o.exoticCategory !== 'X' && typeof o.lat === 'number' && typeof o.lng === 'number' && km(center, o) <= r);
+  const ok = (obs || []).filter(o => o.obsValid === true && o.exoticCategory !== 'X' && typeof o.lat === 'number' && typeof o.lng === 'number' && km(center, o) <= r && !(sea && atSea(o)));
   await loadTax(ok.map(o => o.speciesCode));
   const by = new Map();
   for (const o of ok) { const sp = toSp(o.speciesCode); if (!sp) continue; const p = by.get(sp); if (!p || (o.obsDt || '') > (p.obsDt || '')) by.set(sp, o); }
@@ -888,15 +947,6 @@ async function findRarity(center, r) {
   if (!list.length) return null;
   const [c, o] = list[Math.floor(Math.random() * list.length)];
   return { c, n: spName(c), s: spSci(c), last: o.obsDt || '', loc: o.locationPrivate ? 'località privata' : (o.locName || ''), dist: r1(km(center, o)), reviewed: !!o.obsReviewed, pts: RARE_PTS, others: list.length - 1 };
-}
-
-// Random centre such that the whole zone stays within the player's travel range.
-function pickCenter(me, maxD, r, spots) {
-  for (let i = 0; i < 30; i++) {
-    const p = spots.length && Math.random() < .75 ? randIn(spots[Math.floor(Math.random() * spots.length)], r * .6) : randIn(me, maxD);
-    if (km(me, p) <= maxD) return p;
-  }
-  return randIn(me, maxD);
 }
 
 async function roll() {
@@ -920,23 +970,25 @@ async function roll() {
     let hs = await api('ref/hotspot/geo', { lat: pos.lat.toFixed(2), lng: pos.lng.toFixed(2), dist: Math.min(cfg.travel + 15, 500), fmt: 'json' });
     hs = (hs || []).filter(h => h.locId && typeof h.lat === 'number');
     log(`${allSpots.length} località con segnalazioni recenti.`);
+    // The zone is always centred on the player. Open sea does not count: the circle widens to make up for it.
+    const center = { lat: pos.lat, lng: pos.lng }, dist = 0, dir = '';
+    const rLim = Math.max(1, Math.min(50, cfg.travel));
+    const seaData = await landPrep(center, rLim);
     for (let tries = 0; tries < 6; tries++) {
-      const r = Math.min(RMAX, Math.max(1, half(cfg.travel * rand(...D.area))));
-      const maxD = Math.max(cfg.travel - r, cfg.travel * .3);
-      const spots = allSpots.filter(s => km(pos, s) <= maxD + r * .6);
-      const center = pickCenter(pos, maxD, r, spots);
-      const dist = r1(km(pos, center)), dir = dirOf(bearing(pos, center));
-      log(`Tiro ${tries + 1}: zona di ${it(r)} km di raggio, centro a ${it(dist)} km verso ${dir}. Scarico tutte le segnalazioni della zona…`);
-      const pool = await getPool(center, r);
+      const r0 = Math.min(rLim, Math.max(1, half(Math.min(RMAX, cfg.travel * rand(...D.area)) * 1.3 ** tries)));
+      const fit = seaData ? seaFit(center, r0, Math.max(r0, rLim)) : { r: r0, sea: 0 };
+      const r = fit.r, sea = fit.sea > 0;
+      log(`Tiro ${tries + 1}: zona di ${it(r)} km di raggio intorno a te${sea ? ` (il ${fit.sea}% del cerchio di ${it(r0)} km era mare aperto: allargata per compensare)` : ''}. Scarico tutte le segnalazioni della zona…`);
+      const pool = await getPool(center, r, sea);
       if (pool.length < 12) { log(`Solo ${pool.length} specie segnalate: zona povera di dati, ritiro.`); continue; }
       const byDist = hs.map(h => ({ h, d: km(center, h) })).sort((x, y) => x.d - y.d);
-      const hsIn = byDist.filter(x => x.d <= r).map(x => x.h.locId);
+      const hsIn = byDist.filter(x => x.d <= r && !(sea && atSea(x.h))).map(x => x.h.locId);
       let regions = [...new Set(byDist.filter(x => x.d <= r + 8).map(x => x.h.subnational2Code).filter(Boolean))].slice(0, 3);
       if (!regions.length && byDist[0]) regions = [byDist[0].h.subnational2Code || byDist[0].h.subnational1Code].filter(Boolean);
       log(`Pool: ${pool.length} specie. Raccolgo le checklist della zona e della provincia…`);
-      const fr = regions.length ? await sampleZone(center, r, regions, new Set(hsIn), cfg.sample) : { n: 0, counts: {}, sets: [], locs: 0, median: 0, days: 0, rn: 0, rcounts: {} };
+      const fr = regions.length ? await sampleZone(center, r, regions, new Set(hsIn), cfg.sample, sea) : { n: 0, counts: {}, sets: [], locs: 0, median: 0, days: 0, rn: 0, rcounts: {} };
       log(`Campione: ${fr.n} checklist complete nella zona (${fr.locs} località), ${fr.rn} in provincia, ultimi ${fr.days} giorni.`);
-      const rare = await findRarity(center, r);
+      const rare = await findRarity(center, r, sea);
       if (rare) log(`Rarità nella zona: ${rare.n}.`, 'ok');
       const P = pool.length;
       const acc = accumulation(fr.sets, D.k, D.q);
@@ -948,7 +1000,7 @@ async function roll() {
         v: 4, id: newId(), created: new Date().toISOString(), phase: 'rolled', diff: cfg.diff, travel: cfg.travel,
         me: pos, center, dist, dir, regions,
         ref: byDist[0] ? { name: byDist[0].h.locName, d: r1(byDist[0].d) } : null,
-        area: { k: 'r', lab: `Zona di ${it(r)} km di raggio`, r, m: 1 },
+        area: { k: 'r', lab: `Zona di ${it(r)} km di raggio`, r, m: 1, sea: fit.sea || 0, r0 },
         mult: D.m, allBonus: D.all, bench: acc != null ? { k: D.k, q: D.qLab } : null,
         N, P, pool, fr, rare, lz: fr.lz || 0, occ: {},
         targets: [], start: null, end: null, cls: []
@@ -961,7 +1013,7 @@ async function roll() {
       $('#chBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    throw new Error('Non ho trovato una zona con abbastanza dati recenti. Prova ad allargare la distanza o ad abbassare la difficoltà.');
+    throw new Error('Intorno a te non ci sono abbastanza dati eBird recenti. Prova ad allargare la distanza o ad abbassare la difficoltà.');
   } catch (e) {
     log(e.message || String(e), 'bad');
   } finally { busy = false; setBusy(false); }
@@ -1008,6 +1060,7 @@ async function verify(id) {
     if (L) {
       r.place = L.name; r.dist = r1(km(C.center, L)); r.lat = L.lat; r.lng = L.lng;
       if (r.dist > C.area.r + .25) { r.ok = false; r.iss.push(`a ${it(r.dist)} km dal centro: fuori zona`); }
+      else if (C.area.sea && await landPrep(C.center, C.area.r + 2) && atSea(L)) { r.ok = false; r.iss.push('in mare aperto: il mare non fa parte della zona'); }
     } else { r.unv = true; r.inc = false; r.place = v.locId; r.iss.push('luogo personale senza coordinate da eBird: spunta solo se eri nella zona'); }
   }
   await loadTax((v.obs || []).map(o => o.speciesCode));
@@ -1114,7 +1167,7 @@ function freqText(t) {
 function updatePreview() {
   const diff = document.querySelector('input[name=diff]:checked').value, travel = +travelV();
   const [a, b] = radiusRange(travel, diff), D = DIFF[diff];
-  $('#zonePrev').textContent = `Con questa scelta: zona di ${it(a)}–${it(b)} km di raggio, target presenti in ${pctTxt(D.tb[2][0])}–${pctTxt(D.tb[0][1])}% delle checklist, moltiplicatore ×${it(D.m)}.`;
+  $('#zonePrev').textContent = `Con questa scelta: zona di ${it(a)}–${it(b)} km di raggio intorno a te (più ampia se c'è mare), target presenti in ${pctTxt(D.tb[2][0])}–${pctTxt(D.tb[0][1])}% delle checklist, moltiplicatore ×${it(D.m)}.`;
 }
 
 function renderChallenge() {
@@ -1122,7 +1175,7 @@ function renderChallenge() {
   $('#chTitle').textContent = C.area.r === 0 ? C.hotspot.name : C.area.lab;
   $('#chWhere').innerHTML = C.area.r === 0
     ? `<p>Solo questo hotspot.</p>`
-    : `<p>${C.dist != null ? `Centro a ${esc(it(C.dist))} km da te verso ${esc(C.dir)}.` : 'Il centro è segnato sulla mappa.'} Vale ogni località entro ${esc(it(C.area.r))} km dal centro.${C.ref ? ` Hotspot più vicino al centro: ${esc(C.ref.name)} (${esc(it(C.ref.d))} km).` : ''}</p>`;
+    : `<p>${C.dist === 0 ? 'La zona è centrata dove eri quando hai tirato i dadi.' : C.dist != null ? `Centro a ${esc(it(C.dist))} km da te verso ${esc(C.dir)}.` : 'Il centro è segnato sulla mappa.'} Vale ogni località entro ${esc(it(C.area.r))} km dal centro${C.area.sea ? ', tranne il mare aperto' : ''}.${C.area.sea && C.area.r0 && C.area.r0 < C.area.r ? ` Il ${esc(C.area.sea)}% del cerchio di ${esc(it(C.area.r0))} km era mare, quindi il raggio è stato allargato a ${esc(it(C.area.r))} km per avere la stessa terraferma.` : ''}${C.ref ? ` Hotspot più vicino al centro: ${esc(C.ref.name)} (${esc(it(C.ref.d))} km).` : ''}</p>`;
   $('#goCenter').href = `https://www.google.com/maps/dir/?api=1&destination=${c.lat.toFixed(5)},${c.lng.toFixed(5)}`;
   $('#chN').textContent = C.N;
   const D = DIFF[C.diff];
@@ -1982,7 +2035,7 @@ const b64u = bytes => { let bin = ''; for (const x of bytes) bin += String.fromC
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
 async function packChallenge() {
   const o = {
-    v: 1, id: C.id, cr: C.created, d: C.diff, c: [+C.center.lat.toFixed(5), +C.center.lng.toFixed(5)], r: C.area.r, N: C.N, P: C.P,
+    v: 1, id: C.id, cr: C.created, d: C.diff, c: [+C.center.lat.toFixed(5), +C.center.lng.toFixed(5)], r: C.area.r, s: C.area.sea || 0, N: C.N, P: C.P,
     g: C.regions, ref: C.ref, b: C.bench, fr: { n: C.fr.n, rn: C.fr.rn, locs: C.fr.locs },
     lz: C.lz || 0, t: C.targets.map(t => [t.c, t.pts, t.tier, t.f == null ? null : +t.f.toFixed(3), t.k, t.rk, t.n, t.s, t.exact === false ? 0 : 1, t.L ?? null]),
     ra: C.rare ? [C.rare.c, C.rare.pts, C.rare.n, C.rare.s, C.rare.last, C.rare.loc, C.rare.dist, C.rare.reviewed ? 1 : 0] : null,
@@ -2005,7 +2058,7 @@ function fromPacked(o) {
   return {
     v: 4, id: o.id, shared: true, created: o.cr, phase: 'rolled', diff: o.d, travel: null,
     me: pos, center, dist: pos ? r1(km(pos, center)) : null, dir: pos ? dirOf(bearing(pos, center)) : '', regions: o.g || [], ref: o.ref || null,
-    area: { k: 'r', lab: `Zona di ${it(o.r)} km di raggio`, r: o.r, m: 1 }, mult: D.m, allBonus: D.all, bench: o.b || null, N: o.N, P: o.P,
+    area: { k: 'r', lab: `Zona di ${it(o.r)} km di raggio`, r: o.r, m: 1, sea: o.s || 0 }, mult: D.m, allBonus: D.all, bench: o.b || null, N: o.N, P: o.P,
     pool: (o.p || []).map(c => ({ c, last: '', n: spName(c), s: spSci(c) })),
     fr: { n: o.fr?.n || 0, rn: o.fr?.rn || 0, locs: o.fr?.locs || 0, counts: {}, rcounts: {}, median: 0 },
     rare: o.ra ? { c: o.ra[0], pts: o.ra[1], n: o.ra[2], s: o.ra[3], last: o.ra[4], loc: o.ra[5], dist: o.ra[6], reviewed: !!o.ra[7] } : null,
