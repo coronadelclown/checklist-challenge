@@ -238,7 +238,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
     <tr><td>Target</td><td>frequenti (≥40%)</td><td>intermedie (15–40%)</td><td>scarse (3–15%)</td></tr>
     <tr><td>Moltiplicatore</td><td>×1</td><td>×1,25</td><td>×1,5</td></tr>
   </table>
-  <p><strong>La zona.</strong> Il raggio dipende solo dalla difficoltà e da quanto vuoi spostarti, con una piccola variazione casuale (minimo 1 km, massimo 15 km). Il centro viene tirato a sorte in modo che l'intera zona resti entro la tua distanza massima. Per non finire in un posto senza dati, nella maggior parte dei tiri parte da una località con segnalazioni eBird recenti (hotspot o luogo personale, con la stessa probabilità) e viene poi spostato a caso.</p>
+  <p><strong>La zona.</strong> Il raggio dipende solo dalla difficoltà e da quanto vuoi spostarti, con una piccola variazione casuale (minimo 1 km, massimo 25 km). Il centro viene tirato a sorte in modo che l'intera zona resti entro la tua distanza massima. Per non finire in un posto senza dati, nella maggior parte dei tiri parte da una località con segnalazioni eBird recenti (hotspot o luogo personale, con la stessa probabilità) e viene poi spostato a caso.</p>
   <p><strong>Le specie della zona.</strong> Il "pool" comprende tutte le osservazioni pubbliche e validate degli ultimi 30 giorni nella zona: hotspot e luoghi personali, checklist complete, incomplete e occasionali. Restano fuori gli uccelli salvati solo in Merlin, che non entrano nei dati pubblici eBird, e le specie che eBird nasconde come sensibili.</p>
   <p><strong>L'obiettivo.</strong> La app pesca a caso gruppi di checklist complete fatte nella zona e conta quante specie diverse raccolgono insieme: è quanto trova chi fa un giro di 3, 4 o 5 checklist nella zona. Se le checklist complete sono meno di 6 usa una quota del pool (30–40%, 40–55%, 55–70%).</p>
   <p><strong>La frequenza dei target.</strong> Si calcola sulle checklist complete, come nei grafici a barre di eBird, ed è una media pesata tra la zona e la provincia: (presenze nella zona + 6 × frequenza provinciale) / (checklist della zona + 6). Con poche checklist nella zona pesa di più la provincia, così una specie comunissima non diventa "rara" solo perché il campione locale è piccolo. Una specie assente da entrambi i campioni (per esempio un vagante) non può essere un target.</p>
@@ -309,7 +309,8 @@ const PRIOR = 6;
 const ptsFor = f => Math.max(10, Math.min(80, 5 * Math.round((10 + 12 * Math.log2(1 / f)) / 5)));
 const tierOf = f => f == null ? 'mid' : f >= .40 ? 'easy' : f >= .15 ? 'mid' : 'hard';
 const tierLab = { easy: 'Frequente', mid: 'Intermedia', hard: 'Scarsa' };
-const radiusRange = (travel, diff) => DIFF[diff].area.map(f => Math.min(15, Math.max(1, half(travel * f))));
+const RMAX = 25;
+const radiusRange = (travel, diff) => DIFF[diff].area.map(f => Math.min(RMAX, Math.max(1, half(travel * f))));
 
 // Challenges saved by earlier versions were centred on a hotspot.
 function migrate(c) {
@@ -570,7 +571,7 @@ async function roll() {
     hs = (hs || []).filter(h => h.locId && typeof h.lat === 'number');
     log(`${allSpots.length} località con segnalazioni recenti.`);
     for (let tries = 0; tries < 6; tries++) {
-      const r = Math.min(15, Math.max(1, half(cfg.travel * rand(...D.area))));
+      const r = Math.min(RMAX, Math.max(1, half(cfg.travel * rand(...D.area))));
       const maxD = Math.max(cfg.travel - r, cfg.travel * .3);
       const spots = allSpots.filter(s => km(pos, s) <= maxD + r * .6);
       const center = pickCenter(pos, maxD, r, spots);
