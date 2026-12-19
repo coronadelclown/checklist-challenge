@@ -287,9 +287,9 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
 </style>
 <section id="dexBox" class="card">
   <h2>Capreodex</h2>
-  <p class="hint" style="margin-top:0">Le specie che trovi nelle sfide si sbloccano qui, le altre restano oscurate finché non le trovi. Tocca una specie sbloccata per aprire la sua scheda su eBird.</p>
+  <p class="hint" style="margin-top:0">Contiene tutte le specie segnalate su eBird da sempre nella tua regione o in Italia. Quelle che trovi nelle sfide si sbloccano, le altre restano oscurate finché non le trovi. Tocca una specie sbloccata per aprire la sua scheda su eBird.</p>
   <div class="row" style="margin-top:10px">
-    <select id="dexLvl" aria-label="Area della collezione"><option value="sub2">La mia provincia</option><option value="sub1" selected>La mia regione</option><option value="country">Italia</option></select>
+    <select id="dexLvl" aria-label="Area della collezione"><option value="sub1" selected>La mia regione</option><option value="country">Italia</option></select>
     <input id="dexQ" type="text" placeholder="Cerca tra le trovate" aria-label="Cerca tra le specie trovate">
   </div>
   <div class="seg" style="margin-top:10px" role="radiogroup">
@@ -331,7 +331,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
     <tr><td>Fuori pool</td><td>+3 per ogni specie non segnalata nella zona negli ultimi 30 giorni</td></tr>
   </table>
   <p><strong>Sfide condivise.</strong> "Condividi la sfida" crea un link con zona, obiettivo, target e codice sfida. Chi lo apre gioca la stessa identica sfida nelle sue 24 ore. Per una sfida della settimana basta crearne una e pubblicare il link.</p>
-  <p><strong>Capreodex.</strong> Raccoglie tutte le specie trovate nelle sfide. Le specie da scoprire sono quelle mai segnalate su eBird nella provincia, nella regione o in Italia (a scelta), e restano oscurate con la sola famiglia come indizio. Una specie trovata apre la sua scheda su eBird.</p>
+  <p><strong>Capreodex.</strong> Raccoglie tutte le specie trovate nelle sfide. Le specie da scoprire sono tutte quelle segnalate su eBird da sempre, nella tua regione o in tutta Italia (a scelta), e restano oscurate con la sola famiglia come indizio. Una specie trovata apre la sua scheda su eBird.</p>
   <p><strong>La verifica.</strong> Condividi la checklist dall'app eBird o incolla il link: la app controlla su eBird data e ora (dentro le 24 ore) e distanza dal centro della zona, e conta le specie in modo univoco su tutte le checklist. Le checklist in luoghi personali vengono localizzate tramite il feed giornaliero della provincia; se eBird non restituisce le coordinate restano "da confermare" e decidi tu se includerle.</p>
 </details>
 
@@ -999,7 +999,7 @@ function dexRegion() {
   const sub2 = (C && C.regions && C.regions[0]) || LS.get('lastReg', '') || (hist[0] && hist[0].reg) || '';
   if (!sub2) return lvl === 'country' ? 'IT' : '';
   const parts = sub2.split('-');
-  return lvl === 'sub2' ? sub2 : lvl === 'sub1' ? parts.slice(0, 2).join('-') : parts[0];
+  return lvl === 'country' ? parts[0] : parts.slice(0, 2).join('-');
 }
 async function loadUniverse(code) {
   const k = 'dexU_' + code, cached = LS.get(k, null);
@@ -1039,7 +1039,7 @@ function drawDex() {
   const extra = Object.keys(found).filter(c => !inUni.has(c)).sort((a, b) => (tax[a]?.o || 0) - (tax[b]?.o || 0));
   const got = uni.filter(c => found[c]).length;
   if (uni.length) {
-    $('#dexProg').textContent = `${got} di ${uni.length} specie segnalate in ${name} (${Math.round(100 * got / uni.length)}%)` + (extra.length ? ` · ${extra.length} trovate fuori da quest'area` : '');
+    $('#dexProg').textContent = `${got} delle ${uni.length} specie segnalate su eBird da sempre in ${name} (${Math.round(100 * got / uni.length)}%)` + (extra.length ? ` · ${extra.length} trovate fuori da quest'area` : '');
     $('#dexBar').style.width = (100 * got / uni.length) + '%';
   } else if (!$('#dexProg').textContent) $('#dexProg').textContent = `${Object.keys(found).length} specie trovate`;
   const f = document.querySelector('input[name=dexF]:checked').value, q = $('#dexQ').value.trim().toLowerCase();
@@ -1315,7 +1315,7 @@ if (cfg) {
 $('#pos').value = LS.get('pos', '');
 updatePreview();
 render();
-$('#dexLvl').value = LS.get('dexLvl', 'sub1');
+$('#dexLvl').value = LS.get('dexLvl', 'sub1') === 'country' ? 'country' : 'sub1';
 if (location.hash.startsWith('#sfida=')) { const pk = location.hash.slice(7); try { history.replaceState(null, '', location.pathname); } catch (e) {} receiveChallenge(pk); }
 route();
 const q = new URLSearchParams(location.search);
