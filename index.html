@@ -1555,18 +1555,31 @@ async function importLife(file) {
     if (!text) throw new Error('Nel file non trovo un CSV di eBird.');
     const rows = parseCSV(text.replace(/^\uFEFF/, ''));
     const head = (rows[0] || []).map(h => h.trim().toLowerCase());
-    const iN = head.findIndex(h => h.includes('common')), iS = head.findIndex(h => h.includes('scientific')), iD = head.findIndex(h => h === 'date' || h.startsWith('date')), iL = head.findIndex(h => h === 'location'), iC = head.findIndex(h => h === 'category');
-    // Where each record was made: the State/Province column (codes like IT-21). If the header has another name,
-    // pick the column whose values look like eBird region codes; a Country column (IT, FR…) is the last resort.
-    const REG = /^[A-Z]{2}(-[A-Z0-9]{1,3}){0,2}$/, sample = rows.slice(1, 500);
-    const share = i => { let n = 0, t = 0; for (const r of sample) { const v = (r[i] || '').trim(); if (!v) continue; t++; if (REG.test(v)) n++; } return t ? n / t : 0; };
-    let iP = head.findIndex(h => /state\/province|^state$|^province$|^s\/p$|subnational ?1|state code/.test(h));
-    if (iP < 0 || share(iP) < .6) {
+    // eBird writes the column names in the account's language (State/Province, "Regione", "Région"…), so each column
+    // is found by name first and, when the name is unknown or the values don't fit, by what its values look like.
+    const sample = rows.slice(1, 500);
+    const share = (i, re) => { let n = 0, t = 0; for (const r of sample) { const v = (r[i] || '').trim(); if (!v) continue; t++; if (re.test(v)) n++; } return t ? n / t : 0; };
+    const col = (name, re, skip = []) => {
+      const i = head.findIndex(h => name.test(h));
+      if (i >= 0 && (!re || share(i, re) >= .6)) return i;
+      if (!re) return -1;
       let best = -1, bs = .6;
-      head.forEach((h, i) => { if (i === iS || i === iN) return; const sc = share(i) + (/-/.test((sample.find(r => (r[i] || '').trim()) || [])[i] || '') ? .01 : 0); if (sc > bs) { bs = sc; best = i; } });
-      iP = best;
+      head.forEach((h, j) => { if (skip.includes(j)) return; const sc = share(j, re); if (sc > bs + 1e-9) { bs = sc; best = j; } });
+      return best;
+    };
+    const BIN = /^[A-Z][a-z]+ [a-z]+(\s|$|\/)/, DAY = /^\d{4}-\d{2}-\d{2}/, REG = /^[A-Z]{2}(-[A-Z0-9]{1,3}){0,2}$/;
+    const iS = col(/scientific|scientifico|scientifique|científico|cientifico|wissenschaft|naukowa/, BIN);
+    const iN = col(/common|comune|commun|común|comun|vernac|deutsch/, null);
+    const iD = col(/^(date|data|fecha|datum|date de)/, DAY);
+    const iL = col(/^(location|località|localita|localité|localite|localidad|lugar|local|ort|lieu)$/, null);
+    const iC = col(/^(category|categoria|catégorie|categoría)$/, null);
+    // Where each record was made: State/Province codes such as IT-21 (a Country column with IT, FR… as last resort).
+    let iP = col(/state\/province|^state$|^province$|^s\/p$|subnational ?1|state code|^regione$|^région$|^region$|^región$|provincia\/estado|bundesland/, REG, [iS, iN]);
+    if (iP >= 0 && !sample.some(r => /-/.test(r[iP] || ''))) {
+      const j = head.findIndex((h, k) => k !== iP && share(k, REG) >= .6 && sample.some(r => /-/.test(r[k] || '')));
+      if (j >= 0) iP = j;
     }
-    if (iS < 0) throw new Error('Il file non ha la colonna "Scientific Name": serve il file di eBird "Download My Data".');
+    if (iS < 0) throw new Error('Nel file non trovo la colonna dei nomi scientifici: serve il file di eBird "Download My Data".');
     const firsts = {};
     for (const r of rows.slice(1)) {
       const sci = (r[iS] || '').trim();
