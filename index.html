@@ -277,6 +277,10 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
 .dx{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:8px 6px 10px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:inherit;text-decoration:none;min-height:132px}
 .dx.on{background:var(--leaf-l);border-color:var(--leaf)}
 .dx.off{background:#3b4337;border-color:#3b4337;color:#c9cfc1}
+.dxsec{font-size:19px;margin:22px 0 2px}
+.dxh{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sand);font:inherit;font-weight:800;color:inherit;cursor:pointer;text-align:left}
+.dxh small{font-weight:700;opacity:.7;white-space:nowrap}
+.dxh + .dexg{margin-top:8px}
 .dx .no{align-self:flex-start;font-size:11px;font-weight:700;opacity:.7}
 .dx svg{width:44px;height:44px}
 .dx b{font-size:13px;line-height:1.2}
@@ -313,7 +317,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
     <p class="hint" id="lifeMsg" aria-live="polite"></p>
   </div>
   <div class="row" style="margin-top:10px">
-    <select id="dexLvl" aria-label="Area della collezione"><option value="sub1" selected>La mia regione</option><option value="country">Il mio paese</option></select>
+    <select id="dexLvl" aria-label="Area della collezione"><option value="sub1" selected>La mia regione</option><option value="country">Il mio paese</option><option value="world">Tutto il mondo</option></select>
     <input id="dexQ" type="text" placeholder="Cerca tra le trovate" aria-label="Cerca tra le specie trovate">
   </div>
   <div class="seg" style="margin-top:10px" role="radiogroup">
@@ -324,6 +328,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
   <p id="dexProg"></p>
   <div class="prog"><i id="dexBar"></i></div>
   <div class="dexg" id="dexGrid"></div>
+  <div id="dexOut"></div>
   <h3 style="font-size:21px;margin-top:20px">Le tue sfide</h3>
   <ul class="cl" id="histList"></ul>
 </section>
@@ -1044,17 +1049,45 @@ function recordHistory() {
 // Species found in finished challenges, plus the one in progress.
 function foundMap() {
   const m = {};
-  for (const h of [...hist].reverse()) for (const c of h.sp) { if (!m[c]) m[c] = { first: h.date, n: 0 }; m[c].n++; }
-  if (C && C.phase === 'active') for (const c of score().sp) if (!m[c]) m[c] = { first: new Date().toISOString(), n: 1, live: true };
+  for (const h of [...hist].reverse()) for (const c of h.sp) {
+    if (!m[c]) m[c] = { first: h.date, n: 0, rs: {} };
+    m[c].n++;
+    if (h.reg && !m[c].rs[h.reg]) m[c].rs[h.reg] = h.date;
+  }
+  if (C && C.phase === 'active') {
+    const reg = (C.regions || [])[0] || '', now = new Date().toISOString();
+    for (const c of score().sp) {
+      if (!m[c]) m[c] = { first: now, n: 1, live: true, rs: {} };
+      if (reg && !m[c].rs[reg]) m[c].rs[reg] = now;
+    }
+  }
   return m;
 }
 function updateDexCount() { const n = Object.keys(foundMap()).length; $('#dexCount').textContent = n ? `(${n})` : ''; }
+const dexHome = () => (C && C.regions && C.regions[0]) || LS.get('lastReg', '') || (hist[0] && hist[0].reg) || (life && life.home) || '';
+const ccName = cc => { try { return new Intl.DisplayNames(['it'], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; } };
+const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(ch => 127397 + ch.charCodeAt(0))) : '';
+const inScope = (k, X) => k === X || k.startsWith(X + '-');
 function dexRegion() {
   const lvl = $('#dexLvl').value;
-  const sub2 = (C && C.regions && C.regions[0]) || LS.get('lastReg', '') || (hist[0] && hist[0].reg) || (life && life.home) || '';
-  if (!sub2) return lvl === 'country' ? 'IT' : '';
-  const parts = sub2.split('-');
+  if (lvl === 'world') return 'world';
+  if (lvl.startsWith('cc:')) return lvl.slice(3);
+  const home = dexHome();
+  if (!home) return lvl === 'country' ? 'IT' : '';
+  const parts = home.split('-');
   return lvl === 'country' ? parts[0] : parts.slice(0, 2).join('-');
+}
+// Area menu: my region, my country, every other country with records, the whole world.
+function fillDexLvl(found) {
+  const homeCc = (dexHome().split('-')[0]) || 'IT', n = {};
+  for (const F of Object.values(found)) for (const cc of new Set(Object.keys(F.rs || {}).map(k => k.split('-')[0]))) if (cc && cc !== homeCc) n[cc] = (n[cc] || 0) + 1;
+  const opts = [['sub1', 'La mia regione'], ['country', `Il mio paese (${ccName(homeCc)})`]]
+    .concat(Object.entries(n).sort((a, b) => b[1] - a[1] || ccName(a[0]).localeCompare(ccName(b[0]))).map(([cc, k]) => ['cc:' + cc, `${flag(cc)} ${ccName(cc)} (${k === 1 ? '1 specie' : k + ' specie'})`]))
+    .concat([['world', 'Tutto il mondo']]);
+  const want = LS.get('dexLvl', 'sub1'), html = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  const sel = $('#dexLvl');
+  if (sel.dataset.h !== html) { sel.innerHTML = html; sel.dataset.h = html; }
+  sel.value = opts.some(o => o[0] === want) ? want : 'sub1';
 }
 async function loadUniverse(code) {
   const k = 'dexU_' + code, cached = LS.get(k, null);
@@ -1071,12 +1104,21 @@ const birdSvg = on => on
   : `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 30l-7 5 3-8z" fill="#58624f"/><ellipse cx="22" cy="28" rx="13" ry="9" fill="#58624f"/><circle cx="33" cy="19" r="7" fill="#58624f"/><path d="M39.5 18.5l6 1.6-6 1.6z" fill="#58624f"/><path d="M20 36v7M26 36v7" stroke="#58624f" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 let dexData = null;
 async function renderDex() {
-  const mode = dexMode(), found = mode === 'life' ? lifeFound() : foundMap(), code = dexRegion();
+  const mode = dexMode(), found = mode === 'life' ? lifeFound() : foundMap();
+  fillDexLvl(found);
+  const code = dexRegion(), world = code === 'world';
   renderLifeBox();
   $('#dexIntro').textContent = mode === 'life'
-    ? 'Le specie della tua lista eBird, su tutte quelle segnalate su eBird da sempre nella tua regione o nel tuo paese. Tocca una specie sbloccata per aprire la sua scheda su eBird.'
-    : 'Le specie trovate nelle sfide si sbloccano qui; le altre, tra tutte quelle segnalate su eBird da sempre nella tua regione o nel tuo paese, restano oscurate finché non le trovi. Tocca una specie sbloccata per aprire la sua scheda su eBird.';
-  dexData = { found, uni: [], name: '' };
+    ? 'Le specie che hai visto nell\'area scelta, su tutte quelle segnalate su eBird da sempre lì. Quelle viste altrove sono più in basso, divise per paese. Tocca una specie sbloccata per aprire la sua scheda su eBird.'
+    : 'Le specie trovate nelle sfide nell\'area scelta si sbloccano qui; le altre, tra tutte quelle segnalate su eBird da sempre lì, restano oscurate finché non le trovi. Tocca una specie sbloccata per aprire la sua scheda su eBird.';
+  dexData = { found, uni: [], name: '', code };
+  if (world) {
+    dexData.name = 'tutto il mondo';
+    try { if (key) await loadTax(Object.keys(found)); } catch (e) {}
+    drawDex();
+    loadPhotos(Object.keys(found));
+    return;
+  }
   if (!key || !code) {
     $('#dexProg').textContent = !key ? 'Salva la chiave API eBird per caricare le specie da scoprire.' : 'Gioca una prima sfida: la collezione usa la tua provincia o regione.';
     drawDex();
@@ -1087,34 +1129,63 @@ async function renderDex() {
     const U = await loadUniverse(code);
     await loadTax([...U.codes, ...Object.keys(found)]);
     dexData.uni = U.codes.filter(c => !tax[c] || tax[c].c === 'species');
-    dexData.name = U.name;
+    dexData.name = /^[A-Z]{2}$/.test(code) ? ccName(code) : U.name;
   } catch (e) { $('#dexProg').textContent = e.message; }
   drawDex();
   loadPhotos(Object.keys(found));
 }
 function drawDex() {
   if (!dexData) return;
-  const { found, uni, name } = dexData;
-  const inUni = new Set(uni);
-  const extra = Object.keys(found).filter(c => !inUni.has(c)).sort((a, b) => (tax[a]?.o || 0) - (tax[b]?.o || 0));
-  const got = uni.filter(c => found[c]).length;
-  if (uni.length) {
-    $('#dexProg').textContent = `${got} delle ${uni.length} specie segnalate su eBird da sempre in ${name} (${Math.round(100 * got / uni.length)}%)` + (extra.length ? ` · ${extra.length === 1 ? '1 specie' : extra.length + ' specie'} fuori da quest'area` : '');
+  const { found, uni, name, code } = dexData, world = code === 'world';
+  const keysOf = c => Object.keys(found[c].rs || {});
+  const here = c => { const ks = keysOf(c); return world || !code || !ks.length || ks.some(k => inScope(k, code)); };
+  const firstHere = c => { const ds = keysOf(c).filter(k => world || inScope(k, code)).map(k => found[c].rs[k]).filter(Boolean).sort(); return ds[0] || found[c].first; };
+  const byOrder = (a, b) => (tax[a]?.o || 0) - (tax[b]?.o || 0);
+  const all = Object.keys(found), seenHere = new Set(all.filter(here)), inUni = new Set(uni);
+  const extra = [...seenHere].filter(c => !inUni.has(c)).sort(byOrder);
+  const away = all.filter(c => !seenHere.has(c));
+  const got = uni.filter(c => seenHere.has(c)).length;
+  const what = dexMode() === 'life' ? 'viste' : 'trovate';
+  $('#dexBar').parentElement.classList.toggle('hide', world);
+  if (world) $('#dexProg').textContent = `${all.length === 1 ? '1 specie ' + what.replace(/e$/, 'a') : all.length + ' specie ' + what} in tutto il mondo`;
+  else if (uni.length) {
+    $('#dexProg').textContent = `${got} delle ${uni.length} specie segnalate su eBird da sempre in ${name} (${Math.round(100 * got / uni.length)}%)` + (extra.length ? ` · ${extra.length} fuori elenco` : '') + (away.length ? ` · ${away.length === 1 ? '1 specie vista' : away.length + ' specie viste'} altrove, più in basso` : '');
     $('#dexBar').style.width = (100 * got / uni.length) + '%';
-  } else if (!$('#dexProg').textContent) $('#dexProg').textContent = `${Object.keys(found).length} specie trovate`;
+  } else if (!$('#dexProg').textContent) $('#dexProg').textContent = `${all.length} specie ${what}`;
   const f = document.querySelector('input[name=dexF]:checked').value, q = $('#dexQ').value.trim().toLowerCase();
   const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`; };
-  const card = (c, i, out) => {
+  const onCard = (c, label, date) => {
     const F = found[c];
-    if (F) {
-      if (f === 'off') return '';
-      if (q && !(`${spName(c)} ${spSci(c)}`.toLowerCase().includes(q))) return '';
-      return `<a class="dx on${F.live ? ' new' : ''}" href="https://ebird.org/species/${encodeURIComponent(c)}" target="_blank" rel="noopener"${F.loc ? ` title="${esc(F.loc)}"` : ''}><span class="no">${out ? 'fuori area' : '#' + String(i + 1).padStart(3, '0')}</span>${imgCache[c] && imgCache[c].u ? `<img src="${esc(imgCache[c].u)}" alt="${esc(spName(c))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : birdSvg(true)}<b>${esc(spName(c))}</b><i>${esc(spSci(c))}</i><small>${F.live ? 'appena trovata' : F.first ? 'dal ' + fmt(F.first) : ''}${F.n > 1 ? ` · ${F.n} sfide` : ''}</small>${imgCache[c] && imgCache[c].u ? `<small class="cr" title="${esc(`Foto: ${imgCache[c].a || 'Wikimedia Commons'}${imgCache[c].l ? ', ' + imgCache[c].l : ''} (Wikipedia: ${imgCache[c].w || ''})`)}">© ${esc(imgCache[c].a || 'Wikimedia Commons')}${imgCache[c].l ? ' · ' + esc(imgCache[c].l) : ''}</small>` : ''}</a>`;
-    }
-    if (f === 'on' || q) return '';
-    return `<div class="dx off"><span class="no">#${String(i + 1).padStart(3, '0')}</span>${birdSvg(false)}<b>???</b><small>${esc(tax[c]?.f || '')}</small></div>`;
+    if (f === 'off') return '';
+    if (q && !(`${spName(c)} ${spSci(c)}`.toLowerCase().includes(q))) return '';
+    const im = imgCache[c] && imgCache[c].u ? imgCache[c] : null;
+    return `<a class="dx on${F.live ? ' new' : ''}" href="https://ebird.org/species/${encodeURIComponent(c)}" target="_blank" rel="noopener"${F.loc ? ` title="${esc(F.loc)}"` : ''}><span class="no">${esc(label)}</span>${im ? `<img src="${esc(im.u)}" alt="${esc(spName(c))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : birdSvg(true)}<b>${esc(spName(c))}</b><i>${esc(spSci(c))}</i><small>${F.live ? 'appena trovata' : date ? 'dal ' + fmt(date) : ''}${F.n > 1 ? ` · ${F.n} sfide` : ''}</small>${im ? `<small class="cr" title="${esc(`Foto: ${im.a || 'Wikimedia Commons'}${im.l ? ', ' + im.l : ''} (Wikipedia: ${im.w || ''})`)}">© ${esc(im.a || 'Wikimedia Commons')}${im.l ? ' · ' + esc(im.l) : ''}</small>` : ''}</a>`;
   };
-  $('#dexGrid').innerHTML = uni.map((c, i) => card(c, i, false)).join('') + extra.map(c => card(c, 0, true)).join('');
+  const offCard = (c, i) => (f === 'on' || q) ? '' : `<div class="dx off"><span class="no">#${String(i + 1).padStart(3, '0')}</span>${birdSvg(false)}<b>???</b><small>${esc(tax[c]?.f || '')}</small></div>`;
+  const no = i => '#' + String(i + 1).padStart(3, '0');
+  let grid = world
+    ? all.sort(byOrder).map((c, i) => onCard(c, no(i), found[c].first)).join('')
+    : uni.map((c, i) => seenHere.has(c) ? onCard(c, no(i), firstHere(c)) : offCard(c, i)).join('') + extra.map(c => onCard(c, 'fuori elenco', firstHere(c))).join('');
+  if (world && f === 'off') grid = '<p class="hint">In "Tutto il mondo" ci sono solo le specie già viste: per quelle da scoprire scegli una regione o un paese.</p>';
+  $('#dexGrid').innerHTML = grid;
+  // Species seen only outside the chosen area, grouped by the country of their first record there.
+  let out = '';
+  if (!world && away.length && f !== 'off') {
+    const homeCc = code.split('-')[0], groups = {};
+    for (const c of away) {
+      const ks = keysOf(c).sort((a, b) => String(found[c].rs[a]).localeCompare(String(found[c].rs[b])));
+      const cc = (ks[0] || '').split('-')[0] || '?';
+      (groups[cc] = groups[cc] || []).push([c, found[c].rs[ks[0]] || found[c].first]);
+    }
+    const blocks = Object.entries(groups).sort((a, b) => (a[0] === homeCc ? -1 : b[0] === homeCc ? 1 : b[1].length - a[1].length)).map(([cc, list]) => {
+      const cards = list.sort((a, b) => byOrder(a[0], b[0])).map(([c, d]) => onCard(c, flag(cc) || cc, d)).join('');
+      if (!cards) return '';
+      const lab = cc === '?' ? 'Area non indicata' : `${flag(cc)} ${ccName(cc)}${cc === homeCc ? ' · altre regioni' : ''}`;
+      return `<button class="dxh" data-cc="${esc(cc)}"${cc === '?' ? ' disabled' : ''}><span>${esc(lab)}</span><small>${list.length === 1 ? '1 specie' : list.length + ' specie'}${cc === '?' ? '' : ' ›'}</small></button><div class="dexg">${cards}</div>`;
+    }).join('');
+    if (blocks) out = `<h3 class="dxsec">${dexMode() === 'life' ? 'Viste' : 'Trovate'} fuori da ${esc(name || 'quest\'area')}</h3><p class="hint" style="margin-top:0">Divise per il paese in cui le hai viste la prima volta. Tocca un paese per aprire il suo Capreodex.</p>` + blocks;
+  }
+  $('#dexOut').innerHTML = out;
   $('#histList').innerHTML = hist.length ? hist.map(h => `<li><div class="top"><strong>${esc(h.zone)}</strong><span>${esc(h.score)} punti</span></div><div class="hint" style="margin:0">${esc(fmt(h.date))} · ${esc(DIFF[h.diff]?.lab || h.diff)} · ${esc(h.S)} specie su ${esc(h.N)}</div></li>`).join('') : '<li class="hint">Nessuna sfida conclusa per ora.</li>';
 }
 function route() {
@@ -1302,7 +1373,7 @@ let life = LS.get('life', null);
 const dexMode = () => document.querySelector('input[name=dexMode]:checked').value;
 function lifeFound() {
   const m = {};
-  if (life) for (const [c, v] of Object.entries(life.sp)) m[c] = { first: v.d, n: 0, loc: v.l };
+  if (life) for (const [c, v] of Object.entries(life.sp)) m[c] = { first: v.d, n: 0, loc: v.l, rs: v.rs || (v.r ? { [v.r]: v.d } : {}) };
   return m;
 }
 function parseCSV(text) {
@@ -1360,7 +1431,9 @@ async function importLife(file) {
       const w = sci.replace(/\(.*?\)/g, '').trim().split(/\s+/);
       if (w.length < 2 || /^sp\.?$/i.test(w[1])) continue;
       const bin = w[0] + ' ' + w[1], d = iD >= 0 ? isoDay((r[iD] || '').trim()) : '';
-      if (!firsts[bin] || (d && d < firsts[bin].d)) firsts[bin] = { d, l: iL >= 0 ? (r[iL] || '').trim() : '', r: iP >= 0 ? (r[iP] || '').trim() : '' };
+      const st = iP >= 0 ? (r[iP] || '').trim() : '', rec = firsts[bin] || (firsts[bin] = { d: '', l: '', r: '', rs: {} });
+      if (!rec.d || (d && d < rec.d)) { rec.d = d; rec.l = iL >= 0 ? (r[iL] || '').trim() : ''; rec.r = st; }
+      if (st && (!(st in rec.rs) || (d && (!rec.rs[st] || d < rec.rs[st])))) rec.rs[st] = d;
     }
     const bySci = {};
     for (const [c, t] of Object.entries(tax)) if (t.c === 'species' && t.s) bySci[t.s] = c;
@@ -1377,11 +1450,16 @@ async function importLife(file) {
     for (const [b, v] of Object.entries(firsts)) {
       const c = bySci[b];
       if (!c) { unk++; continue; }
-      if (!sp[c] || (v.d && v.d < sp[c].d)) sp[c] = v;
-      if (v.r) states[v.r] = (states[v.r] || 0) + 1;
+      const prev = sp[c];
+      if (!prev) sp[c] = { d: v.d, l: v.l, r: v.r, rs: { ...v.rs } };
+      else {
+        if (v.d && (!prev.d || v.d < prev.d)) Object.assign(prev, { d: v.d, l: v.l, r: v.r });
+        for (const [k, dd] of Object.entries(v.rs)) if (!(k in prev.rs) || (dd && (!prev.rs[k] || dd < prev.rs[k]))) prev.rs[k] = dd;
+      }
     }
+    for (const v of Object.values(sp)) for (const k of Object.keys(v.rs)) states[k] = (states[k] || 0) + 1;
     const home = Object.entries(states).sort((a, b) => b[1] - a[1])[0];
-    life = { t: Date.now(), file: file.name, sp, home: home ? home[0] : '' };
+    life = { v: 2, t: Date.now(), file: file.name, sp, home: home ? home[0] : '' };
     LS.set('life', life);
     msg.textContent = `Importate ${Object.keys(sp).length} specie.` + (unk ? ` ${unk === 1 ? '1 nome non riconosciuto' : unk + ' nomi non riconosciuti'} (di solito vecchi nomi o forme non specifiche).` : '');
     renderDex();
@@ -1393,7 +1471,7 @@ function renderLifeBox() {
   if (!on) return;
   const d = life ? new Date(life.t) : null;
   $('#lifeInfo').innerHTML = life
-    ? `Lista importata il ${esc(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`)} da <em>${esc(life.file)}</em>: ${Object.keys(life.sp).length} specie. Per aggiornarla scarica di nuovo i dati e reimportali.`
+    ? `Lista importata il ${esc(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`)} da <em>${esc(life.file)}</em>: ${Object.keys(life.sp).length} specie. Per aggiornarla scarica di nuovo i dati e reimportali.` + (life.v ? '' : ' <strong>Reimporta il file una volta:</strong> questa versione conta ogni regione e paese in cui hai visto una specie, non solo il primo.')
     : `Qui vedi le specie che hai già su eBird: importa una volta il file con tutti i tuoi dati e la lista si sblocca con tutta la tua storia.`;
   $('#lifeHow').open = !life;
   $('#lifeDel').classList.toggle('hide', !life);
@@ -1516,6 +1594,14 @@ $('#shareCh').addEventListener('click', shareChallenge);
 $('#impPlay').addEventListener('click', playImported);
 $('#impNo').addEventListener('click', () => { pendingImport = null; $('#importBox').classList.add('hide'); });
 $('#dexLvl').addEventListener('change', () => { LS.set('dexLvl', $('#dexLvl').value); renderDex(); });
+$('#dexOut').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cc]');
+  if (!b || b.disabled) return;
+  const cc = b.dataset.cc;
+  LS.set('dexLvl', cc === (dexHome().split('-')[0] || 'IT') ? 'country' : 'cc:' + cc);
+  renderDex();
+  $('#dexLvl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
 $('#dexQ').addEventListener('input', drawDex);
 document.querySelectorAll('input[name=dexMode]').forEach(el => el.addEventListener('change', () => { LS.set('dexMode', dexMode()); renderDex(); }));
 $('#lifeFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importLife(f); e.target.value = ''; });
@@ -1546,7 +1632,6 @@ if (cfg) {
 $('#pos').value = LS.get('pos', '');
 updatePreview();
 render();
-$('#dexLvl').value = LS.get('dexLvl', 'sub1') === 'country' ? 'country' : 'sub1';
 { const m = document.querySelector(`input[name=dexMode][value="${LS.get('dexMode', 'ch') === 'life' ? 'life' : 'ch'}"]`); if (m) m.checked = true; }
 if (location.hash.startsWith('#sfida=')) { const pk = location.hash.slice(7); try { history.replaceState(null, '', location.pathname); } catch (e) {} receiveChallenge(pk); }
 route();
