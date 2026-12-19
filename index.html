@@ -284,6 +284,9 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
 .dx small{font-size:11px;opacity:.8;line-height:1.2}
 .dx.new{box-shadow:0 0 0 2px var(--ochre)}
 #dexProg{margin:10px 0 0;font-weight:700}
+.steps{margin:8px 0 10px;padding-left:20px;font-size:15px}.steps li{margin:4px 0}
+.dx img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--sand);margin:2px 0 4px}
+.dx .cr{font-size:10px;opacity:.75;line-height:1.25;max-width:100%;overflow-wrap:anywhere;margin-top:2px}
 </style>
 <section id="dexBox" class="card">
   <h2>Capreodex</h2>
@@ -294,6 +297,15 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
   <p class="hint" id="dexIntro"></p>
   <div id="lifeBox" class="hide">
     <p class="hint" id="lifeInfo" style="margin-top:0"></p>
+    <details id="lifeHow" style="margin-top:8px">
+      <summary style="cursor:pointer;font-weight:700">Come scaricare i tuoi dati da eBird</summary>
+      <ol class="steps">
+        <li>Tocca il pulsante qui sotto: si apre la pagina "Download My Data" di eBird. Accedi se te lo chiede e tocca <strong>Submit</strong>.</li>
+        <li>eBird ti manda un'email intitolata "Your eBird data are now available for download": tocca il link e scarica il file zip.</li>
+        <li>Torna qui, tocca <strong>Importa i miei dati eBird</strong> e scegli il file zip appena scaricato. Non serve estrarlo.</li>
+      </ol>
+      <a class="btn dark" href="https://ebird.org/downloadMyData" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Apri "Download My Data" su eBird</a>
+    </details>
     <div class="row" style="margin-top:8px">
       <label class="btn pri" style="margin:0;display:flex;align-items:center;justify-content:center;font-size:16px"><span id="lifePick">Importa i miei dati eBird</span><input id="lifeFile" type="file" accept=".csv,.zip,text/csv,application/zip" style="position:absolute;opacity:0;width:1px;height:1px"></label>
       <button class="btn hide" id="lifeDel">Rimuovi la lista</button>
@@ -343,7 +355,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
     <tr><td>Fuori pool</td><td>+3 per ogni specie non segnalata nella zona negli ultimi 30 giorni</td></tr>
   </table>
   <p><strong>Sfide condivise.</strong> "Condividi la sfida" crea un link con zona, obiettivo, target e codice sfida. Chi lo apre gioca la stessa identica sfida nelle sue 24 ore. Per una sfida della settimana basta crearne una e pubblicare il link.</p>
-  <p><strong>Capreodex.</strong> Ha due collezioni: "Dalle sfide", con le specie trovate giocando, e "La mia lista eBird", con le specie che hai già su eBird, importate dal file ufficiale "Download My Data". Il file resta sul telefono: la app ne legge solo nomi scientifici, date e località. Le specie da scoprire sono tutte quelle segnalate su eBird da sempre, nella tua regione o in tutta Italia (a scelta), e restano oscurate con la sola famiglia come indizio. Una specie trovata apre la sua scheda su eBird.</p>
+  <p><strong>Capreodex.</strong> Ha due collezioni: "Dalle sfide", con le specie trovate giocando, e "La mia lista eBird", con le specie che hai già su eBird, importate dal file ufficiale "Download My Data". Il file resta sul telefono: la app ne legge solo nomi scientifici, date e località. Le foto delle specie sbloccate vengono da Wikipedia e Wikimedia Commons, solo con licenza libera, con autore e licenza sotto ogni foto. Le specie da scoprire sono tutte quelle segnalate su eBird da sempre, nella tua regione o in tutto il tuo paese (a scelta), e restano oscurate con la sola famiglia come indizio. Una specie trovata apre la sua scheda su eBird.</p>
   <p><strong>La verifica.</strong> Condividi la checklist dall'app eBird o incolla il link: la app controlla su eBird data e ora (dentro le 24 ore) e distanza dal centro della zona, e conta le specie in modo univoco su tutte le checklist. Le checklist in luoghi personali vengono localizzate tramite il feed giornaliero della provincia; se eBird non restituisce le coordinate restano "da confermare" e decidi tu se includerle.</p>
 </details>
 
@@ -356,7 +368,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
   <g fill="none" stroke="#7d8f72" stroke-width="1.8" stroke-linecap="round"><path d="M180 26q5-6 10 0q5-6 10 0"/><path d="M212 16q4-5 8 0q4-5 8 0"/></g>
 </svg>
 <footer>
-  Dati: <a href="https://ebird.org" target="_blank" rel="noopener">eBird.org</a>, Cornell Lab of Ornithology, tramite l'API eBird 2.0. Mappa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Uso personale e non commerciale, secondo i <a href="https://www.birds.cornell.edu/home/ebird-api-terms-of-use/" target="_blank" rel="noopener">termini dell'API</a>.
+  Dati: <a href="https://ebird.org" target="_blank" rel="noopener">eBird.org</a>, Cornell Lab of Ornithology, tramite l'API eBird 2.0. Mappa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Foto delle specie: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, con autore e licenza indicati su ogni foto. Uso personale e non commerciale, secondo i <a href="https://www.birds.cornell.edu/home/ebird-api-terms-of-use/" target="_blank" rel="noopener">termini dell'API</a>.
 </footer>
 </main>
 
@@ -1078,6 +1090,7 @@ async function renderDex() {
     dexData.name = U.name;
   } catch (e) { $('#dexProg').textContent = e.message; }
   drawDex();
+  loadPhotos(Object.keys(found));
 }
 function drawDex() {
   if (!dexData) return;
@@ -1096,7 +1109,7 @@ function drawDex() {
     if (F) {
       if (f === 'off') return '';
       if (q && !(`${spName(c)} ${spSci(c)}`.toLowerCase().includes(q))) return '';
-      return `<a class="dx on${F.live ? ' new' : ''}" href="https://ebird.org/species/${encodeURIComponent(c)}" target="_blank" rel="noopener"${F.loc ? ` title="${esc(F.loc)}"` : ''}><span class="no">${out ? 'fuori area' : '#' + String(i + 1).padStart(3, '0')}</span>${birdSvg(true)}<b>${esc(spName(c))}</b><i>${esc(spSci(c))}</i><small>${F.live ? 'appena trovata' : F.first ? 'dal ' + fmt(F.first) : ''}${F.n > 1 ? ` · ${F.n} sfide` : ''}</small></a>`;
+      return `<a class="dx on${F.live ? ' new' : ''}" href="https://ebird.org/species/${encodeURIComponent(c)}" target="_blank" rel="noopener"${F.loc ? ` title="${esc(F.loc)}"` : ''}><span class="no">${out ? 'fuori area' : '#' + String(i + 1).padStart(3, '0')}</span>${imgCache[c] && imgCache[c].u ? `<img src="${esc(imgCache[c].u)}" alt="${esc(spName(c))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : birdSvg(true)}<b>${esc(spName(c))}</b><i>${esc(spSci(c))}</i><small>${F.live ? 'appena trovata' : F.first ? 'dal ' + fmt(F.first) : ''}${F.n > 1 ? ` · ${F.n} sfide` : ''}</small>${imgCache[c] && imgCache[c].u ? `<small class="cr" title="${esc(`Foto: ${imgCache[c].a || 'Wikimedia Commons'}${imgCache[c].l ? ', ' + imgCache[c].l : ''} (Wikipedia: ${imgCache[c].w || ''})`)}">© ${esc(imgCache[c].a || 'Wikimedia Commons')}${imgCache[c].l ? ' · ' + esc(imgCache[c].l) : ''}</small>` : ''}</a>`;
     }
     if (f === 'on' || q) return '';
     return `<div class="dx off"><span class="no">#${String(i + 1).padStart(3, '0')}</span>${birdSvg(false)}<b>???</b><small>${esc(tax[c]?.f || '')}</small></div>`;
@@ -1381,9 +1394,65 @@ function renderLifeBox() {
   const d = life ? new Date(life.t) : null;
   $('#lifeInfo').innerHTML = life
     ? `Lista importata il ${esc(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`)} da <em>${esc(life.file)}</em>: ${Object.keys(life.sp).length} specie. Per aggiornarla scarica di nuovo i dati e reimportali.`
-    : `Qui vedi le specie che hai già su eBird. Su ebird.org apri My eBird e scegli "Download My Data" (dal telefono si trova sotto "Manage"). Quando ricevi il file, anche zippato, importalo qui.`;
+    : `Qui vedi le specie che hai già su eBird: importa una volta il file con tutti i tuoi dati e la lista si sblocca con tutta la tua storia.`;
+  $('#lifeHow').open = !life;
   $('#lifeDel').classList.toggle('hide', !life);
   $('#lifePick').textContent = life ? 'Aggiorna con un nuovo file' : 'Importa i miei dati eBird';
+}
+
+/* ---------- species photos (Wikipedia page images: free licences only, with credits) ---------- */
+const imgCache = LS.get('img', {});
+let photoBusy = false, photoTry = 0, photoCodes = [];
+const textOf = h => new DOMParser().parseFromString(String(h || ''), 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+async function wikiQuery(params) {
+  const u = new URL('https://en.wikipedia.org/w/api.php');
+  for (const [k, v] of Object.entries({ action: 'query', format: 'json', formatversion: 2, origin: '*', ...params })) u.searchParams.set(k, v);
+  const r = await fetch(u);
+  if (!r.ok) throw new Error('Wikipedia ' + r.status);
+  return r.json();
+}
+async function loadPhotos(codes) {
+  photoCodes = codes;
+  if (photoBusy) return;
+  photoBusy = true;
+  try {
+    const need = codes.filter(c => !imgCache[c] && tax[c] && tax[c].s);
+    for (let i = 0; i < need.length; i += 40) {
+      const chunk = need.slice(i, i + 40), bySci = {};
+      chunk.forEach(c => { bySci[tax[c].s] = c; });
+      const j = await wikiQuery({ redirects: 1, prop: 'pageimages', piprop: 'thumbnail|name', pithumbsize: 250, pilicense: 'free', titles: Object.keys(bySci).join('|') });
+      const back = {};
+      for (const s of Object.keys(bySci)) back[s] = s;
+      for (const n of j.query?.normalized || []) if (back[n.from]) back[n.to] = back[n.from];
+      for (const rd of j.query?.redirects || []) if (back[rd.from]) back[rd.to] = back[rd.from];
+      const files = {};
+      for (const p of j.query?.pages || []) {
+        const c = bySci[back[p.title]];
+        if (!c) continue;
+        if (p.thumbnail && p.pageimage) { imgCache[c] = { u: p.thumbnail.source, f: p.pageimage, w: p.title }; files['File:' + p.pageimage] = c; }
+      }
+      for (const c of chunk) if (!imgCache[c]) imgCache[c] = { none: 1 };
+      const ft = Object.keys(files);
+      if (ft.length) {
+        try {
+          const k = await wikiQuery({ prop: 'imageinfo', iiprop: 'extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName', titles: ft.join('|') });
+          const norm = {};
+          for (const n of k.query?.normalized || []) norm[n.to] = n.from;
+          for (const p of k.query?.pages || []) {
+            const c = files[norm[p.title] || p.title], md = p.imageinfo?.[0]?.extmetadata || {};
+            if (c && imgCache[c]) { imgCache[c].a = textOf(md.Artist?.value).slice(0, 80); imgCache[c].l = textOf(md.LicenseShortName?.value); }
+          }
+        } catch (e) {}
+      }
+      LS.set('img', imgCache);
+      drawDex();
+    }
+    photoTry = 0;
+  } catch (e) {
+    LS.set('img', imgCache);
+    if (photoTry < 4) setTimeout(() => loadPhotos(photoCodes), 15000 * ++photoTry);
+  }
+  finally { photoBusy = false; }
 }
 
 /* ---------- events ---------- */
