@@ -26,8 +26,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px 24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
-
+<body class="view-game ph-none">
 <style>
 header{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky),var(--sand));border-bottom:1px solid var(--line);padding:20px 16px 26px}
 header .in{position:relative;z-index:1;max-width:720px;margin:0 auto;display:flex;gap:14px;align-items:center}
@@ -38,7 +37,8 @@ header .scene{position:absolute;right:-10px;bottom:-4px;width:260px;height:130px
 @media(max-width:520px){header{padding-bottom:44px}header .scene{width:190px;height:95px;opacity:.75}header .fly{display:none}}
 @media(max-width:400px){header h1{font-size:29px}header img{width:76px;height:76px}}
 </style>
-<header>
+<div class="topbar" id="topbar"><a class="brand" href="#"><img src="logo.png" alt=""><b>Capreolus</b></a><span id="topSec">Checklist Challenge</span></div>
+<header id="hero">
   <svg class="scene" viewBox="0 0 260 130" aria-hidden="true">
     <g class="fly" fill="none" stroke="#7d8f72" stroke-width="2" stroke-linecap="round">
       <path d="M150 26q5-6 10 0q5-6 10 0"/><path d="M186 14q4-5 8 0q4-5 8 0"/><path d="M212 34q3-4 6 0q3-4 6 0"/>
@@ -63,28 +63,94 @@ header .scene{position:absolute;right:-10px;bottom:-4px;width:260px;height:130px
   </svg>
   <div class="in">
     <img src="logo.png" alt="Logo Capreolus: testa di capriolo su cerchio ocra">
-    <div><h1>Capreolus Checklist Challenge</h1><p>24 ore, una zona tirata a sorte vicino a te, un numero di specie da raggiungere. Dati live da eBird.</p></div>
+    <div><p class="eyebrow">Capreolus</p><h1>Checklist Challenge</h1><p>24 ore, una zona tirata a sorte vicino a te, un numero di specie da raggiungere. Dati live da eBird.</p></div>
   </div>
 </header>
 
 <style>
-.tabs{display:flex;gap:8px;max-width:720px;margin:14px auto 0;padding:0 16px}
-.tabs a{flex:1;text-align:center;padding:10px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card);text-decoration:none;font-weight:800}
-.tabs a.on{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
-body.view-dex main>section:not(#dexBox),body.view-dex .rules,body.view-dex .reeds{display:none!important}
-body:not(.view-dex) #dexBox{display:none!important}
+:root{--tb:52px;--bn:68px}
+body{padding-bottom:calc(var(--bn) + env(safe-area-inset-bottom) + 16px)}
+section{scroll-margin-top:calc(var(--tb) + 10px)}
+.topbar{position:sticky;top:0;z-index:1050;height:var(--tb);display:flex;align-items:center;gap:10px;padding:0 16px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .brand{display:flex;align-items:center;gap:8px;text-decoration:none;flex:none}
+.topbar img{width:32px;height:32px}
+.topbar b{font-family:var(--hd);font-weight:600;font-size:19px}
+.topbar #topSec{color:var(--mut);font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar #topSec::before{content:'·';margin-right:8px}
+body.view-game.ph-none .topbar{display:none}
+body:not(.view-game) #hero,body:not(.ph-none) #hero{display:none}
+body:not(.view-game) #viewGame,body:not(.view-dex) #dexBox,body:not(.view-profile) #viewProfile{display:none!important}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:1100;display:flex;justify-content:center;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(60,45,20,.06)}
+.bnav a{position:relative;flex:1;max-width:170px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 5px;border-radius:16px;text-decoration:none;font-size:12.5px;font-weight:800;color:var(--mut)}
+.bnav svg{width:25px;height:25px}
+.bnav a.on{color:var(--leaf-d);background:var(--leaf-l)}
+.bnav .badge{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ochre);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.bnav .badge:empty{display:none}
+.eyebrow{margin:0 0 2px!important;font-size:13px!important;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ochre-t)!important}
+.btn.big{width:100%;min-height:56px;font-size:18px}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:15px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.adv{margin-top:14px}
+.adv > summary{cursor:pointer;font-weight:700;color:var(--mut);font-size:15px}
+.row.nowrap{flex-wrap:nowrap}.row.nowrap>*{flex:1 1 auto}.row.nowrap>.btn{flex:0 0 auto}
+#rollProg .prog{position:relative}
+#rollProg .prog i{width:35%;animation:ind 1.3s ease-in-out infinite}
+@keyframes ind{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+#logNow{min-height:1.4em;margin-top:8px}
+#logNow .ok{color:var(--ok)}#logNow .bad{color:var(--bad);font-weight:700}
+/* challenge: proposal */
+#chBox{display:flex;flex-direction:column}
+#map{height:300px;margin-top:0}
+.maprow{display:flex;gap:8px;margin-top:8px}.maprow .btn{flex:1}
+.chhead{margin-top:14px}
+#chTitle{font-size:27px;padding-right:0;margin-bottom:0}
+.zw p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.tile{background:var(--sand);border:1px solid var(--line);border-radius:16px;padding:10px 6px 9px;text-align:center}
+.tile b{display:block;font-family:var(--hd);font-weight:600;font-size:34px;line-height:1;color:var(--ochre-t)}
+.tile span{display:block;font-size:12.5px;color:var(--mut);margin-top:5px;font-weight:700;line-height:1.2}
+#chBox h3.tgh{font-size:21px;margin-top:18px}
+.abar{position:sticky;bottom:calc(var(--bn) + env(safe-area-inset-bottom) + 8px);z-index:20;display:flex;gap:6px;margin-top:16px;padding:7px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(60,45,20,.16)}
+.abar .btn{flex:1;padding:8px 6px;font-size:14.5px;min-height:46px;white-space:nowrap}
+.abar #startBtn{flex:1.45}
+body.ph-active #chBox .mapwrap{order:9;margin-top:16px}
+body.ph-active #chBox .tiles{display:none}
+body.ph-done #chBox{display:none!important}
+body:not(.ph-active) #statusBar{display:none}
+#statusBar{margin-top:12px}
+/* challenge: in progress */
+#actBox{margin-top:12px}
+.status{position:sticky;top:calc(var(--tb) + 8px);z-index:30;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 16px 12px;border-radius:20px;background:var(--leaf-l);border:1px solid var(--leaf);box-shadow:0 8px 20px rgba(60,45,20,.12)}
+.status #timer{font-family:var(--hd);font-weight:600;font-size:34px;line-height:1;margin:0;font-variant-numeric:tabular-nums}
+.status #actWindow{font-size:12px;color:var(--mut);margin:2px 0 0}
+.st-r{text-align:right;font-weight:800;line-height:1.15}
+.st-r b{font-family:var(--hd);font-weight:600;font-size:26px;color:var(--ochre-t)}
+.st-r small{font-size:13px;color:var(--mut)}
+.status .prog{grid-column:1/-1;margin:8px 0 0;height:8px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+#actBox > .card{margin-top:12px}
+#actBox{margin-top:0}
+/* capreodex */
+#dexBox{margin-top:16px}
+.chiprow{display:flex;gap:8px;overflow-x:auto;margin:12px -18px 0;padding:2px 18px 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
+.achip{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);font:inherit;font-weight:800;font-size:15px;color:inherit;cursor:pointer;scroll-snap-align:start;white-space:nowrap}
+.achip small{font-weight:700;opacity:.65}
+.achip.on{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
+.seg.sm label{min-height:40px;font-size:15px}
+.dexctl{display:grid;gap:8px;margin-top:12px}
+#lifeNote{margin-top:10px}
+#lifeNote .btn{margin-top:8px}
+.grp > summary{top:calc(var(--tb) + 6px)!important}
 </style>
-<nav class="tabs"><a href="#" id="tabGame" class="on">Sfida</a><a href="#dex" id="tabDex">Capreodex <span id="dexCount"></span></a></nav>
 
 <main>
-
 <style>
 section{margin-top:18px}
 .card{position:relative;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M60 4C44 12 30 28 22 60' stroke='%23c2a986' stroke-opacity='.6' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M50 11c-8-6-17-4-21 0c6 6 15 6 21 0z' fill='%23a9c394' fill-opacity='.45'/%3E%3Cpath d='M40 23c0-9 6-15 14-16c1 8-5 14-14 16z' fill='%23a9c394' fill-opacity='.35'/%3E%3Cpath d='M31 38c-8-4-15-1-18 4c7 4 14 3 18-4z' fill='%23a9c394' fill-opacity='.45'/%3E%3C/svg%3E") no-repeat right 10px top 10px/54px;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(60,45,20,.04),0 8px 24px rgba(60,45,20,.05)}
 h2{font-size:26px;margin-bottom:10px;padding-right:56px}
 label{display:block;font-weight:700;font-size:15px;margin:14px 0 5px}
 .hint{color:var(--mut);font-size:14px;margin:4px 0 0}
-input[type=text],input[type=password],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--ink)}
+input[type=text],input[type=password],input[type=search],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--ink)}
 textarea{min-height:90px;resize:vertical}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
 .row>*{flex:1 1 140px}
@@ -109,6 +175,7 @@ textarea{min-height:90px;resize:vertical}
 </style>
 <section id="notice" class="hide" role="status"></section>
 
+<div id="viewGame">
 <section id="importBox" class="card hide">
   <h2>Sfida ricevuta</h2>
   <div id="impInfo"></div>
@@ -116,44 +183,44 @@ textarea{min-height:90px;resize:vertical}
   <p class="hint" id="impMsg"></p>
 </section>
 
-<section id="installBox" class="card hide">
-  <h2>Installa la app</h2>
-  <p class="hint" style="margin-top:0">Installata, compare tra le app a cui puoi condividere: dall'app eBird apri la checklist, tocca Condividi e scegli Capreolus Checklist Challenge. La checklist viene verificata e il punteggio si aggiorna da solo. Se non vedi il pulsante: menu ⋮ di Chrome → "Installa app".</p>
-  <div class="row" style="margin-top:10px"><button class="btn pri hide" id="installBtn">Installa</button><button class="btn" id="installHide">Non ora</button></div>
-</section>
-
-<section id="keyBox" class="card">
-  <h2>Chiave API eBird</h2>
-  <p class="hint" style="margin-top:0">Serve una chiave personale e gratuita, legata al tuo account eBird: la generi su <a href="https://ebird.org/api/keygen" target="_blank" rel="noopener">ebird.org/api/keygen</a>. Resta salvata solo su questo dispositivo. Ogni giocatore usa la propria (i termini eBird vietano di condividerla).</p>
-  <div id="keyEdit">
-    <label for="key">Chiave</label>
-    <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="es. a1b2c3d4e5f6"><button class="btn pri" id="keySave" style="flex:0 0 auto">Salva</button></div>
-  </div>
-  <p id="keyOk" class="hide" style="margin:0"><span class="ok">✓ Chiave salvata.</span> <button class="btn" id="keyChange" style="min-height:36px;padding:4px 12px;margin-left:6px">Cambia</button></p>
+<section id="keyNeed" class="card hide">
+  <h2>Prima di giocare</h2>
+  <p class="hint" style="margin-top:0">Serve la tua chiave API eBird, personale e gratuita. La salvi una volta nel Profilo.</p>
+  <a class="btn pri big" href="#profilo" style="margin-top:12px">Vai al Profilo</a>
 </section>
 
 <section id="cfgBox" class="card">
   <h2>Nuova sfida</h2>
   <label for="pos">Dove sei</label>
-  <div class="row">
+  <div class="row nowrap">
     <input id="pos" type="text" inputmode="decimal" placeholder="45.0703, 7.6869">
-    <button class="btn" id="gps" style="flex:0 0 auto">Usa GPS</button>
+    <button class="btn" id="gps">Usa GPS</button>
   </div>
   <p class="hint">Coordinate "lat, lng" o un link di Google Maps incollato.</p>
-  <label for="travel">Quanto ti sposti al massimo</label>
-  <select id="travel"><option value="5">5 km (a piedi)</option><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option></select>
+  <label>Quanto ti sposti al massimo</label>
+  <div class="seg" role="radiogroup" aria-label="Spostamento massimo">
+    <label><input type="radio" name="travel" value="5"><span>5 km</span></label>
+    <label><input type="radio" name="travel" value="10"><span>10 km</span></label>
+    <label><input type="radio" name="travel" value="25" checked><span>25 km</span></label>
+    <label><input type="radio" name="travel" value="50"><span>50 km</span></label>
+  </div>
   <label>Difficoltà</label>
-  <div class="seg" role="radiogroup">
+  <div class="seg" role="radiogroup" aria-label="Difficoltà">
     <label><input type="radio" name="diff" value="facile"><span>Facile</span></label>
     <label><input type="radio" name="diff" value="media" checked><span>Media</span></label>
     <label><input type="radio" name="diff" value="difficile"><span>Difficile</span></label>
   </div>
   <p id="zonePrev" aria-live="polite"></p>
-  <label for="sample">Checklist da campionare per le frequenze</label>
-  <select id="sample"><option value="15">15 (più veloce)</option><option value="25" selected>25</option><option value="40">40 (più precisa)</option></select>
-  <p class="hint">Servono a stimare quanto è comune ogni specie nella zona e in provincia. La prima estrazione richiede qualche decina di secondi, le successive sono più rapide.</p>
-  <div class="row" style="margin-top:16px"><button class="btn pri" id="rollBtn">Tira i dadi</button></div>
-  <div id="log" aria-live="polite"></div>
+  <details class="adv">
+    <summary>Opzioni avanzate</summary>
+    <label for="sample">Checklist da campionare per le frequenze</label>
+    <select id="sample"><option value="15">15 (più veloce)</option><option value="25" selected>25</option><option value="40">40 (più precisa)</option></select>
+    <p class="hint">Servono a stimare quanto è comune ogni specie nella zona e nei dintorni. La prima estrazione richiede qualche decina di secondi, le successive sono più rapide.</p>
+  </details>
+  <button class="btn pri big" id="rollBtn" style="margin-top:16px">Tira i dadi</button>
+  <div id="rollProg" class="hide"><div class="prog"><i></i></div></div>
+  <p class="hint" id="logNow" aria-live="polite"></p>
+  <details class="adv hide" id="logBox"><summary>Dettagli tecnici</summary><div id="log"></div></details>
 </section>
 
 <style>
@@ -169,21 +236,25 @@ textarea{min-height:90px;resize:vertical}
 .spl{columns:2 160px;font-size:14px;padding-left:18px;margin:8px 0 0}
 .spl .new{color:var(--warn);font-weight:700}
 </style>
-<section id="actBox" class="card hide">
-  <h2>In corso</h2>
-  <p class="hint" style="margin:0" id="actWindow"></p>
-  <div id="timer">24:00:00</div>
-  <div class="big" style="margin-top:8px"><b id="actS">0</b><span>su <strong id="actN">–</strong> specie</span></div>
-  <div class="prog"><i id="actBar"></i></div>
-  <p id="actScore" style="margin:2px 0 0;font-weight:700"></p>
-  <p class="hint">Dall'app eBird puoi anche condividere la checklist direttamente con la app (serve averla installata).</p>
-  <label for="clIn">Aggiungi le tue checklist eBird</label>
-  <textarea id="clIn" placeholder="Incolla link o codici, es. https://ebird.org/checklist/S123456789"></textarea>
-  <div class="row" style="margin-top:8px"><button class="btn dark" id="clBtn">Verifica su eBird</button><button class="btn pri" id="endBtn">Chiudi e calcola il punteggio</button></div>
-  <div id="clLog" class="hint" aria-live="polite"></div>
-  <ul class="cl" id="clList"></ul>
-  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Specie valide finora</summary><ol class="spl" id="spList"></ol><p class="hint">In arancione: specie non segnalate nella zona negli ultimi 30 giorni.</p></details>
-  <p class="hint"><button class="btn" id="abandon" style="min-height:36px;padding:4px 12px">Abbandona la sfida</button></p>
+  <div class="status" id="statusBar">
+    <div><div id="timer">24:00:00</div><p id="actWindow"></p></div>
+    <div class="st-r"><div><b id="actS">0</b><small> / <span id="actN">–</span> specie</small></div><div><b id="actPts">0</b><small> punti</small></div></div>
+    <div class="prog"><i id="actBar"></i></div>
+  </div>
+<section id="actBox" class="hide">
+  <div class="card">
+    <h2>Le tue checklist</h2>
+    <p class="hint" style="margin-top:0">Dall'app eBird condividi la checklist verso Capreolus App, oppure incolla qui il link.</p>
+    <label for="clIn" class="hide">Checklist eBird</label>
+    <textarea id="clIn" placeholder="Incolla link o codici, es. https://ebird.org/checklist/S123456789" style="margin-top:10px"></textarea>
+    <button class="btn dark" id="clBtn" style="width:100%;margin-top:8px">Verifica su eBird</button>
+    <div id="clLog" class="hint" aria-live="polite"></div>
+    <ul class="cl" id="clList"></ul>
+    <p id="actScore" class="hint" style="margin-top:12px"></p>
+    <details class="adv"><summary>Specie valide finora</summary><ol class="spl" id="spList"></ol><p class="hint">In arancione: specie non segnalate nella zona negli ultimi 30 giorni.</p></details>
+    <button class="btn pri big" id="endBtn" style="margin-top:16px">Chiudi e calcola il punteggio</button>
+    <p style="margin:10px 0 0;text-align:center"><button class="btn sm" id="abandon">Abbandona la sfida</button></p>
+  </div>
 </section>
 
 <style>
@@ -197,19 +268,17 @@ textarea{min-height:90px;resize:vertical}
   <h2 id="resTitle">Risultato</h2>
   <div class="score" id="resScore">0</div>
   <p id="resLine" style="margin:6px 0 0;font-weight:700"></p>
-  <div class="bd" id="resBd"></div>
   <img id="cardImg" class="hide" alt="Card del risultato da condividere">
-  <div class="row" style="margin-top:12px"><button class="btn dark" id="copyBtn">Condividi la card</button><a class="btn hide" id="cardDl" download="capreolus-checklist-challenge.png" style="text-align:center;text-decoration:none">Scarica l'immagine</a></div>
-  <div class="row" style="margin-top:8px"><button class="btn pri" id="newBtn">Nuova sfida</button><button class="btn" id="backBtn">Riapri le checklist</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="copyBtn">Condividi la card</button><a class="btn hide" id="cardDl" download="capreolus-checklist-challenge.png">Scarica l'immagine</a></div>
   <p class="hint" id="copyMsg"></p>
+  <details class="adv" open><summary>Dettaglio del punteggio</summary><div class="bd" id="resBd"></div></details>
+  <div class="row" style="margin-top:12px"><button class="btn" id="newBtn">Nuova sfida</button><button class="btn" id="backBtn">Riapri le checklist</button></div>
 </section>
 
 <style>
 .big{display:flex;align-items:flex-end;gap:12px;margin:6px 0 4px}
 .big b{font-family:var(--hd);font-weight:600;font-size:96px;line-height:.85;color:var(--ochre-t)}
 .big span{font-size:17px;padding-bottom:6px}
-.where h3{font-size:26px}
-.where p{margin:6px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .chip{border:1px solid var(--line2);border-radius:999px;padding:3px 11px;font-size:14px;background:var(--card)}
 .tg{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}
@@ -233,14 +302,14 @@ textarea{min-height:90px;resize:vertical}
 #locMsg{min-height:1.5em}
 </style>
 <section id="chBox" class="card hide">
-  <h2 id="chTitle">La tua sfida</h2>
-  <div class="where" id="chWhere"></div>
-  <div id="map" role="img" aria-label="Mappa della zona di gioco"></div>
-  <div class="row" style="margin-top:10px"><button class="btn" id="locBtn">Mostra dove sono</button></div>
-  <p class="hint" id="locMsg" aria-live="polite"></p>
-  <div class="big"><b id="chN">–</b><span>specie da checklistare<br>in 24 ore</span></div>
-  <div class="chips" id="chChips"></div>
-  <h3 style="font-size:21px;margin-top:14px">Specie target</h3>
+  <div class="mapwrap">
+    <div id="map" role="img" aria-label="Mappa della zona di gioco"></div>
+    <div class="maprow"><button class="btn sm" id="locBtn">Mostra dove sono</button><a class="btn sm" id="goCenter" target="_blank" rel="noopener">Portami al centro</a></div>
+    <p class="hint" id="locMsg" aria-live="polite"></p>
+  </div>
+  <div class="chhead"><h2 id="chTitle">La tua sfida</h2><div class="zw" id="chWhere"></div></div>
+  <div class="tiles"><div class="tile"><b id="chN">–</b><span>specie da fare in 24 ore</span></div><div class="tile"><b id="chR">–</b><span>km di raggio</span></div><div class="tile"><b id="chM">–</b><span id="chD">moltiplicatore</span></div></div>
+  <h3 class="tgh">Specie target</h3>
   <ul class="tg" id="chTargets"></ul>
   <div id="rareBox" class="rare hide">
     <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -257,14 +326,16 @@ textarea{min-height:90px;resize:vertical}
     <div class="pt" id="rarePts"></div>
     <div class="fq" id="rareInfo"></div>
   </div>
-  <div class="row" style="margin-top:14px"><button class="btn dark" id="shareCh">Condividi la sfida</button></div>
+  <details class="adv"><summary>Come è stata calcolata</summary><div class="chips" id="chChips"></div></details>
+  <button class="btn dark" id="shareCh" style="margin-top:14px">Condividi la sfida</button>
   <p class="hint" id="shareMsg">Chi apre il link gioca la stessa zona, con lo stesso obiettivo e gli stessi target: alla fine confrontate i punteggi.</p>
-  <div class="row" style="margin-top:16px" id="chActions">
-    <button class="btn pri" id="startBtn">Accetta e avvia le 24 ore</button>
-    <button class="btn" id="rerollBtn">Rilancia tutto</button>
-    <button class="btn" id="rerollTg">Rilancia i target</button>
+  <div class="abar" id="chActions">
+    <button class="btn pri" id="startBtn">Avvia le 24 ore</button>
+    <button class="btn" id="rerollBtn">Rilancia</button>
+    <button class="btn" id="rerollTg">Nuovi target</button>
   </div>
 </section>
+</div>
 
 <style>
 .rules{margin-top:26px}
@@ -280,14 +351,6 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
 .dx.on{background:var(--leaf-l);border-color:var(--leaf)}
 .dx.off{background:#3b4337;border-color:#3b4337;color:#c9cfc1}
 .dxsec{font-size:19px;margin:22px 0 2px}
-summary.dxsec{cursor:pointer;font-family:var(--hd);font-weight:600;margin:16px 0 0}
-.where{display:grid;gap:6px;margin-top:8px}
-.wh{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:inherit;color:inherit;text-align:left;cursor:pointer}
-.wh.on{border-color:var(--leaf-d);background:var(--leaf-l)}
-.wh.sub{margin-left:20px}
-.wh .nm{font-weight:800}
-.wh .ct{font-weight:800;white-space:nowrap}.wh .ct small{font-weight:600;opacity:.7}
-.wh .br{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.wh .br i{display:block;height:100%;background:var(--ochre)}
 .dx .lc{font-size:11px;opacity:.8;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
 #dexMore{grid-column:1/-1;margin-top:4px}
 .dxh{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sand);font:inherit;font-weight:800;color:inherit;cursor:pointer;text-align:left}
@@ -312,14 +375,46 @@ summary.dxsec{cursor:pointer;font-family:var(--hd);font-weight:600;margin:16px 0
 .dx img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--sand);margin:2px 0 4px}
 .dx .cr{font-size:10px;opacity:.75;line-height:1.25;max-width:100%;overflow-wrap:anywhere;margin-top:2px}
 </style>
-<section id="dexBox" class="card">
-  <h2>Capreodex</h2>
-  <div class="seg" role="radiogroup" aria-label="Quale collezione">
-    <label><input type="radio" name="dexMode" value="ch" checked><span>Dalle sfide</span></label>
-    <label><input type="radio" name="dexMode" value="life"><span>La mia lista eBird</span></label>
+<section id="dexBox">
+  <div class="card">
+    <h2>Capreodex</h2>
+    <div class="seg sm" role="radiogroup" aria-label="Quale collezione">
+      <label><input type="radio" name="dexMode" value="ch" checked><span>Dalle sfide</span></label>
+      <label><input type="radio" name="dexMode" value="life"><span>La mia lista eBird</span></label>
+    </div>
+    <p class="hint" id="dexIntro"></p>
+    <div id="lifeNote" class="hint hide"></div>
+    <div class="chiprow" id="dexChips" aria-label="Area della collezione"></div>
+    <select id="dexLvl" class="hide" aria-hidden="true" tabindex="-1"><option value="sub1" selected>La mia regione</option><option value="country">Il mio paese</option><option value="world">Tutto il mondo</option></select>
+    <p id="dexProg"></p>
+    <div class="prog"><i id="dexBar"></i></div>
+    <div class="dexctl">
+      <input id="dexQ" type="search" placeholder="Cerca tra le trovate" aria-label="Cerca tra le specie trovate">
+      <div class="seg sm" role="radiogroup" aria-label="Filtro">
+        <label><input type="radio" name="dexF" value="all" checked><span>Tutte</span></label>
+        <label><input type="radio" name="dexF" value="on"><span>Trovate</span></label>
+        <label><input type="radio" name="dexF" value="off"><span>Da scoprire</span></label>
+      </div>
+    </div>
   </div>
-  <p class="hint" id="dexIntro"></p>
-  <div id="lifeBox" class="hide">
+  <div id="dexGrid"></div>
+  <div id="dexOut"></div>
+</section>
+
+<div id="viewProfile">
+<section id="keyBox" class="card">
+  <h2>Chiave API eBird</h2>
+  <p class="hint" style="margin-top:0">Serve una chiave personale e gratuita, legata al tuo account eBird: la generi su <a href="https://ebird.org/api/keygen" target="_blank" rel="noopener">ebird.org/api/keygen</a>. Resta salvata solo su questo dispositivo. Ogni giocatore usa la propria (i termini eBird vietano di condividerla).</p>
+  <div id="keyEdit">
+    <label for="key">Chiave</label>
+    <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="es. a1b2c3d4e5f6"><button class="btn pri" id="keySave" style="flex:0 0 auto">Salva</button></div>
+  </div>
+  <p id="keyOk" class="hide" style="margin:0"><span class="ok">✓ Chiave salvata.</span> <button class="btn" id="keyChange" style="min-height:36px;padding:4px 12px;margin-left:6px">Cambia</button></p>
+</section>
+
+<section class="card" id="lifeCard">
+  <h2>La tua lista eBird</h2>
+  <div id="lifeBox">
     <p class="hint" id="lifeInfo" style="margin-top:0"></p>
     <details id="lifeHow" style="margin-top:8px">
       <summary style="cursor:pointer;font-weight:700">Come scaricare i tuoi dati da eBird</summary>
@@ -336,21 +431,16 @@ summary.dxsec{cursor:pointer;font-family:var(--hd);font-weight:600;margin:16px 0
     </div>
     <p class="hint" id="lifeMsg" aria-live="polite"></p>
   </div>
-  <details id="dexWhereBox" class="hide"><summary class="dxsec" id="dexWhereT">Dove le hai viste</summary><div class="where" id="dexWhere"></div></details>
-  <div class="row" style="margin-top:10px">
-    <select id="dexLvl" aria-label="Area della collezione"><option value="sub1" selected>La mia regione</option><option value="country">Il mio paese</option><option value="world">Tutto il mondo</option></select>
-    <input id="dexQ" type="text" placeholder="Cerca tra le trovate" aria-label="Cerca tra le specie trovate">
-  </div>
-  <div class="seg" style="margin-top:10px" role="radiogroup">
-    <label><input type="radio" name="dexF" value="all" checked><span>Tutte</span></label>
-    <label><input type="radio" name="dexF" value="on"><span>Trovate</span></label>
-    <label><input type="radio" name="dexF" value="off"><span>Da scoprire</span></label>
-  </div>
-  <p id="dexProg"></p>
-  <div class="prog"><i id="dexBar"></i></div>
-  <div id="dexGrid"></div>
-  <div id="dexOut"></div>
-  <h3 style="font-size:21px;margin-top:20px">Le tue sfide</h3>
+</section>
+
+<section id="installBox" class="card">
+  <h2>Installa l'app</h2>
+  <p class="hint" style="margin-top:0" id="installTxt">Installata, Capreolus App compare tra le app a cui condividere: dall'app eBird apri la checklist, tocca Condividi e sceglila. La checklist viene verificata e il punteggio si aggiorna da solo. Se non vedi il pulsante: menu ⋮ di Chrome → "Installa app".</p>
+  <button class="btn pri hide" id="installBtn" style="margin-top:10px">Installa</button>
+</section>
+
+<section class="card">
+  <h2>Le tue sfide</h2>
   <ul class="cl" id="histList"></ul>
 </section>
 
@@ -396,7 +486,14 @@ summary.dxsec{cursor:pointer;font-family:var(--hd);font-weight:600;margin:16px 0
 <footer>
   Dati: <a href="https://ebird.org" target="_blank" rel="noopener">eBird.org</a>, Cornell Lab of Ornithology, tramite l'API eBird 2.0. Mappa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Foto delle specie: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, con autore e licenza indicati su ogni foto. Uso personale e non commerciale, secondo i <a href="https://www.birds.cornell.edu/home/ebird-api-terms-of-use/" target="_blank" rel="noopener">termini dell'API</a>.
 </footer>
+</div>
 </main>
+
+<nav class="bnav" aria-label="Sezioni">
+  <a href="#" data-v="game" class="on"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg><span>Sfida</span></a>
+  <a href="#dex" data-v="dex"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5c2.6-1.3 5.3-1.3 8 0v14c-2.7-1.3-5.4-1.3-8 0z"/><path d="M12 5.5c2.7-1.3 5.4-1.3 8 0v14c-2.6-1.3-5.3-1.3-8 0"/><path d="M15.5 9.2c.9-.6 2-.6 2.6.1-.4.9-1.3 1.3-2.2 1.2z" fill="currentColor" stroke="none"/></svg><span>Capreodex</span><span class="badge" id="dexCount"></span></a>
+  <a href="#profilo" data-v="profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><span>Profilo</span></a>
+</nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous"></script>
 <script>
@@ -510,9 +607,10 @@ async function getChecklist(id) {
 }
 
 /* ---------- messages ---------- */
-function log(msg, cls) { const el = $('#log'); el.innerHTML += (el.innerHTML ? '\n' : '') + (cls ? `<span class="${cls}">${esc(msg)}</span>` : esc(msg)); }
-function clearLog() { $('#log').innerHTML = ''; }
-function logProg(msg) { let el = $('#log .pg'); if (!el) { $('#log').insertAdjacentHTML('beforeend', '\n<span class="pg"></span>'); el = $('#log .pg'); } el.textContent = msg; }
+const logNow = (msg, cls) => { $('#logNow').innerHTML = cls ? `<span class="${cls}">${esc(msg)}</span>` : esc(msg); $('#logBox').classList.remove('hide'); };
+function log(msg, cls) { const el = $('#log'); el.innerHTML += (el.innerHTML ? '\n' : '') + (cls ? `<span class="${cls}">${esc(msg)}</span>` : esc(msg)); logNow(msg, cls); }
+function clearLog() { $('#log').innerHTML = ''; $('#logNow').innerHTML = ''; $('#logBox').classList.add('hide'); }
+function logProg(msg) { let el = $('#log .pg'); if (!el) { $('#log').insertAdjacentHTML('beforeend', '\n<span class="pg"></span>'); el = $('#log .pg'); } el.textContent = msg; logNow(msg); }
 function endProg() { const el = $('#log .pg'); if (el) el.classList.remove('pg'); }
 function notice(msg, info) { const n = $('#notice'); n.textContent = msg || ''; n.classList.toggle('info', !!info); n.classList.toggle('hide', !msg); }
 
@@ -742,7 +840,7 @@ async function roll() {
   const pos = parsePos($('#pos').value);
   if (!pos) { log('Inserisci la posizione come "lat, lng" oppure usa il GPS.', 'bad'); return; }
   LS.set('pos', $('#pos').value);
-  const cfg = { travel: +$('#travel').value, diff: document.querySelector('input[name=diff]:checked').value, sample: +$('#sample').value };
+  const cfg = { travel: +travelV(), diff: document.querySelector('input[name=diff]:checked').value, sample: +$('#sample').value };
   LS.set('cfg', cfg);
   const D = DIFF[cfg.diff];
   busy = true; setBusy(true);
@@ -803,7 +901,7 @@ async function roll() {
   } finally { busy = false; setBusy(false); }
 }
 
-function setBusy(b) { for (const id of ['#rollBtn', '#rerollBtn', '#rerollTg', '#clBtn', '#startBtn']) { const el = $(id); if (el) el.disabled = b; } $('#rollBtn').textContent = b ? 'Interrogo eBird…' : 'Tira i dadi'; }
+function setBusy(b) { for (const id of ['#rollBtn', '#rerollBtn', '#rerollTg', '#clBtn', '#startBtn']) { const el = $(id); if (el) el.disabled = b; } $('#rollBtn').textContent = b ? 'Interrogo eBird…' : 'Tira i dadi'; $('#rollProg').classList.toggle('hide', !b); }
 
 /* ---------- verification ---------- */
 async function locate(v) {
@@ -926,6 +1024,7 @@ function stopWatch() {
 
 /* ---------- render ---------- */
 function save() { LS.set('challenge', C); }
+const travelV = () => (document.querySelector('input[name=travel]:checked') || { value: '25' }).value;
 const zoneName = () => C.area.r ? `zona di ${it(C.area.r)} km` + (C.ref ? ` vicino a ${C.ref.name}` : '') : (C.hotspot ? C.hotspot.name : '');
 function freqText(t) {
   if (t.f == null) return 'frequenza non disponibile (poche checklist complete)';
@@ -937,21 +1036,24 @@ function freqText(t) {
   return parts.join(' · ');
 }
 function updatePreview() {
-  const diff = document.querySelector('input[name=diff]:checked').value, travel = +$('#travel').value;
+  const diff = document.querySelector('input[name=diff]:checked').value, travel = +travelV();
   const [a, b] = radiusRange(travel, diff), D = DIFF[diff];
   $('#zonePrev').textContent = `Con questa scelta: zona di ${it(a)}–${it(b)} km di raggio, target presenti in ${pctTxt(D.tb[2][0])}–${pctTxt(D.tb[0][1])}% delle checklist, moltiplicatore ×${it(D.m)}.`;
 }
 
 function renderChallenge() {
   const c = C.center;
-  $('#chTitle').textContent = C.phase === 'rolled' ? 'La tua sfida' : 'Sfida';
+  $('#chTitle').textContent = C.area.r === 0 ? C.hotspot.name : C.area.lab;
   $('#chWhere').innerHTML = C.area.r === 0
-    ? `<h3>${esc(C.hotspot.name)}</h3><p>Solo questo hotspot.</p>`
-    : `<h3>${esc(C.area.lab)}</h3><p>${C.dist != null ? `Centro a ${esc(it(C.dist))} km da te verso ${esc(C.dir)}.` : 'Il centro è segnato sulla mappa.'} Vale ogni località entro ${esc(it(C.area.r))} km dal centro.${C.ref ? ` Hotspot eBird più vicino al centro: ${esc(C.ref.name)} (${esc(it(C.ref.d))} km).` : ''}</p>`
-      + `<div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${c.lat.toFixed(5)},${c.lng.toFixed(5)}" target="_blank" rel="noopener">Portami al centro</a></div>`;
+    ? `<p>Solo questo hotspot.</p>`
+    : `<p>${C.dist != null ? `Centro a ${esc(it(C.dist))} km da te verso ${esc(C.dir)}.` : 'Il centro è segnato sulla mappa.'} Vale ogni località entro ${esc(it(C.area.r))} km dal centro.${C.ref ? ` Hotspot più vicino al centro: ${esc(C.ref.name)} (${esc(it(C.ref.d))} km).` : ''}</p>`;
+  $('#goCenter').href = `https://www.google.com/maps/dir/?api=1&destination=${c.lat.toFixed(5)},${c.lng.toFixed(5)}`;
   $('#chN').textContent = C.N;
   const D = DIFF[C.diff];
-  const chips = [`Difficoltà ${D.lab.toLowerCase()} ×${it(C.mult ?? r1(C.area.m * OLD_M[C.diff]))}`, `Specie segnalate in 30 giorni: ${C.P}`];
+  $('#chR').textContent = it(C.area.r || 0);
+  $('#chM').textContent = '×' + it(C.mult ?? r1(C.area.m * OLD_M[C.diff]));
+  $('#chD').textContent = 'difficoltà ' + D.lab.toLowerCase();
+  const chips = [`Specie segnalate nella zona in 30 giorni: ${C.P}`];
   if (C.bench) chips.push(`Obiettivo: ${C.bench.q} di ${C.bench.k} checklist nella zona`);
   if (C.fr.n) chips.push(`Zona: ${C.fr.n} checklist complete` + (C.fr.locs ? ` da ${C.fr.locs} località` : ''));
   if (C.fr.rn) chips.push(`Dintorni: ${C.fr.rn} checklist complete`);
@@ -978,9 +1080,11 @@ function renderChallenge() {
 function renderActive() {
   const sc = score();
   const s = new Date(C.start), e = new Date(C.end);
-  $('#actWindow').textContent = `Finestra: dal ${fmtDT(s)} al ${fmtDT(e)}`;
+  $('#actWindow').textContent = `Scade il ${pad(e.getDate())}/${pad(e.getMonth() + 1)} alle ${hm(e)}`;
+  $('#actWindow').title = `Finestra: dal ${fmtDT(s)} al ${fmtDT(e)}`;
   $('#actS').textContent = sc.S; $('#actN').textContent = C.N;
   $('#actBar').style.width = Math.min(100, 100 * sc.S / C.N) + '%';
+  $('#actPts').textContent = sc.total;
   $('#actScore').textContent = `Punteggio attuale: ${sc.total} (target presi ${sc.tg.filter(t => t.hit).length}/${sc.tg.length}${C.rare ? (sc.rareHit ? ', rarità presa' : ', rarità da trovare') : ''}, moltiplicatore ×${it(sc.mult)})`;
   $('#clList').innerHTML = C.cls.map((c, i) => `<li><div class="top"><a href="https://ebird.org/checklist/${encodeURIComponent(c.id)}" target="_blank" rel="noopener"><strong>${esc(c.id)}</strong></a><span class="${c.ok ? (c.unv && !c.inc ? 'warn' : 'ok') : 'bad'}">${c.ok ? (c.unv ? 'da confermare' : 'valida') : 'non valida'} · ${c.sp.length} specie</span></div>
     <div class="hint" style="margin:0">${esc(c.dt)}${c.place ? ' · ' + esc(c.place) : ''}${c.dist != null ? ' · ' + esc(it(c.dist)) + ' km dal centro' : ''}${c.user ? ' · ' + esc(c.user) : ''}</div>
@@ -1028,7 +1132,8 @@ function renderResult() {
 
 function render() {
   const ph = C ? C.phase : 'none';
-  $('#keyBox').classList.toggle('hide', !!key && (ph === 'active' || ph === 'done'));
+  for (const x of ['none', 'rolled', 'active', 'done']) document.body.classList.toggle('ph-' + x, ph === x);
+  $('#keyNeed').classList.toggle('hide', !!key || ph === 'active' || ph === 'done');
   $('#keyEdit').classList.toggle('hide', !!key);
   $('#keyOk').classList.toggle('hide', !key);
   $('#cfgBox').classList.toggle('hide', ph === 'active' || ph === 'done');
@@ -1084,7 +1189,7 @@ function foundMap() {
   }
   return m;
 }
-function updateDexCount() { const n = Object.keys(foundMap()).length; $('#dexCount').textContent = n ? `(${n})` : ''; }
+function updateDexCount() { const n = Object.keys(foundMap()).length; $('#dexCount').textContent = n ? String(n) : ''; }
 const dexHome = () => (C && C.regions && C.regions[0]) || LS.get('lastReg', '') || (hist[0] && hist[0].reg) || (life && life.home) || '';
 const ccName = cc => { try { return new Intl.DisplayNames(['it'], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; } };
 const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(ch => 127397 + ch.charCodeAt(0))) : '';
@@ -1167,12 +1272,21 @@ async function renderDex() {
   const code = dexRegion(), world = code === 'world';
   renderLifeBox();
   $('#dexIntro').textContent = mode === 'life'
-    ? 'Le specie che hai visto nell\'area scelta, su tutte quelle segnalate su eBird da sempre lì. Quelle viste altrove sono più in basso, divise per paese. Tocca una specie sbloccata per aprire la sua scheda su eBird.'
-    : 'Le specie trovate nelle sfide nell\'area scelta si sbloccano qui; le altre, tra tutte quelle segnalate su eBird da sempre lì, restano oscurate finché non le trovi. Tocca una specie sbloccata per aprire la sua scheda su eBird.';
+    ? 'Le specie della tua lista eBird, divise per paese e regione. Tocca una specie per la sua scheda eBird.'
+    : 'Le specie trovate giocando. Quelle ancora da scoprire restano oscurate, con la famiglia come indizio.';
+  const ln = $('#lifeNote');
+  ln.classList.toggle('hide', mode !== 'life');
+  if (mode === 'life') {
+    const d = life ? new Date(life.t) : null;
+    ln.innerHTML = life
+      ? `Lista importata il ${esc(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`)} · <a href="#profilo">aggiornala dal Profilo</a>`
+      : `Non hai ancora importato la tua lista eBird.<br><a class="btn pri" href="#profilo">Importala dal Profilo</a>`;
+  }
   const D = dexData = { found, uni: [], name: '', code };
   const stale = () => dexData !== D;
   dexShow = DEX_PAGE;
   drawWhere(found, code);
+  if (key) loadSubNames(dexHome().split('-')[0] || 'IT').then(() => { if (!stale()) drawWhere(found, code); }).catch(() => {});
   if (world) {
     D.name = 'tutto il mondo';
     if (key) {
@@ -1216,22 +1330,23 @@ function uniSize(code) {
   return u ? u.codes.filter(c => !tax[c] || tax[c].c === 'species').length : 0;
 }
 function drawWhere(found, cur) {
-  const cnt = {}, homeCc = dexHome().split('-')[0] || 'IT', sub = dexHome().split('-').slice(0, 2).join('-');
-  let subN = 0;
+  const cnt = {}, sub = {}, homeCc = dexHome().split('-')[0] || 'IT', homeSub = dexHome().split('-').slice(0, 2).join('-');
   for (const F of Object.values(found)) {
     const ks = Object.keys(F.rs || {});
     for (const cc of new Set(ks.map(k => k.split('-')[0]))) if (cc) cnt[cc] = (cnt[cc] || 0) + 1;
-    if (sub.includes('-') && ks.some(k => inScope(k, sub))) subN++;
+    for (const r of new Set(ks.map(k => k.split('-').slice(0, 2).join('-')).filter(k => k.includes('-') && k.startsWith(homeCc + '-')))) sub[r] = (sub[r] || 0) + 1;
   }
-  const all = Object.keys(found).length, ccs = Object.keys(cnt).sort((a, b) => (a === homeCc ? -1 : b === homeCc ? 1 : cnt[b] - cnt[a]));
-  $('#dexWhereBox').classList.toggle('hide', !all || !ccs.length);
-  if (!all || !ccs.length) return;
-  $('#dexWhereT').textContent = `Dove le hai viste · ${ccs.length === 1 ? '1 paese' : ccs.length + ' paesi'}`;
-  const row = (v, label, n, tot, on, cls = '') => `<button class="wh${on ? ' on' : ''}${cls}" data-v="${esc(v)}"><span class="nm">${esc(label)}</span><span class="ct">${n}${tot ? ` <small>su ${tot.toLocaleString('it-IT')}</small>` : ` <small>specie</small>`}</span>${tot ? `<span class="br"><i style="width:${Math.min(100, 100 * n / tot).toFixed(1)}%"></i></span>` : ''}</button>`;
-  const subName = (LS.get('dexU_' + sub, null) || {}).name || 'La mia regione';
-  $('#dexWhere').innerHTML = row('world', '🌍 Tutto il mondo', all, uniSize('world'), cur === 'world')
-    + ccs.map(cc => row(cc === homeCc ? 'country' : 'cc:' + cc, `${flag(cc)} ${ccName(cc)}`, cnt[cc], uniSize(cc), cur === cc)
-      + (cc === homeCc && sub.includes('-') && subN ? row('sub1', subName, subN, uniSize(sub), cur === sub, ' sub') : '')).join('');
+  const all = Object.keys(found).length, sel = $('#dexLvl').value;
+  const chip = (v, label, n) => `<button class="achip${v === sel ? ' on' : ''}" data-v="${esc(v)}"${v === sel ? ' aria-pressed="true"' : ''}>${esc(label)}${n != null ? ` <small>${n.toLocaleString('it-IT')}</small>` : ''}</button>`;
+  const regs = Object.keys(sub).sort((a, b) => (a === homeSub ? -1 : b === homeSub ? 1 : sub[b] - sub[a]));
+  if (homeSub.includes('-') && !regs.includes(homeSub)) regs.unshift(homeSub);
+  const ccs = Object.keys(cnt).filter(cc => cc !== homeCc).sort((a, b) => cnt[b] - cnt[a]);
+  $('#dexChips').innerHTML = chip('world', '🌍 Mondo', all)
+    + chip('country', `${flag(homeCc)} ${ccName(homeCc)}`, cnt[homeCc] || 0)
+    + regs.map(r => chip(r === homeSub ? 'sub1' : 'rg:' + r, subName(r), sub[r] || 0)).join('')
+    + ccs.map(cc => chip('cc:' + cc, `${flag(cc)} ${ccName(cc)}`, cnt[cc])).join('');
+  const on = $('#dexChips .achip.on');
+  if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 function drawDex() {
   if (!dexData) return;
@@ -1325,14 +1440,23 @@ function drawDex() {
     if (blocks) out = `<h3 class="dxsec">${dexMode() === 'life' ? 'Viste' : 'Trovate'} fuori da ${esc(name || 'quest\'area')} · ${away.length === 1 ? '1 specie' : away.length + ' specie'}</h3><p class="hint" style="margin-top:0">Divise per regione o paese: una specie vista in più posti compare in ognuno, ma si conta una volta sola. "Apri" porta alla collezione di quel posto.</p>` + blocks;
   }
   $('#dexOut').innerHTML = out;
+  renderHist();
+}
+function renderHist() {
+  const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`; };
   $('#histList').innerHTML = hist.length ? hist.map(h => `<li><div class="top"><strong>${esc(h.zone)}</strong><span>${esc(h.score)} punti</span></div><div class="hint" style="margin:0">${esc(fmt(h.date))} · ${esc(DIFF[h.diff]?.lab || h.diff)} · ${esc(h.S)} specie su ${esc(h.N)}</div></li>`).join('') : '<li class="hint">Nessuna sfida conclusa per ora.</li>';
 }
+let lastView = '';
 function route() {
-  const dex = location.hash === '#dex';
-  document.body.classList.toggle('view-dex', dex);
-  $('#tabDex').classList.toggle('on', dex);
-  $('#tabGame').classList.toggle('on', !dex);
-  if (dex) renderDex(); else if (map) setTimeout(() => { map.invalidateSize(); }, 50);
+  const h = location.hash, v = h === '#dex' ? 'dex' : h === '#profilo' ? 'profile' : 'game';
+  for (const x of ['game', 'dex', 'profile']) document.body.classList.toggle('view-' + x, v === x);
+  document.querySelectorAll('.bnav a').forEach(a => { a.classList.toggle('on', a.dataset.v === v); if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('#topSec').textContent = { game: 'Checklist Challenge', dex: 'Capreodex', profile: 'Profilo' }[v];
+  if (v !== lastView) window.scrollTo(0, 0);
+  lastView = v;
+  if (v === 'dex') renderDex();
+  else if (v === 'profile') { renderLifeBox(); renderHist(); }
+  else if (map) setTimeout(() => { map.invalidateSize(); }, 50);
 }
 
 /* ---------- shareable challenge link ---------- */
@@ -1634,9 +1758,6 @@ async function importLife(file) {
   } catch (e) { msg.textContent = e.message || 'Non riesco a leggere il file.'; }
 }
 function renderLifeBox() {
-  const on = dexMode() === 'life';
-  $('#lifeBox').classList.toggle('hide', !on);
-  if (!on) return;
   const d = life ? new Date(life.t) : null;
   $('#lifeInfo').innerHTML = life
     ? `Lista importata il ${esc(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`)} da <em>${esc(life.file)}</em>: ${Object.keys(life.sp).length} specie. Per aggiornarla scarica di nuovo i dati e reimportali.` + (life.v >= 3 ? '' : ' <strong>Reimporta il file una volta:</strong> questa versione conta ogni regione e paese in cui hai visto una specie, con il luogo, e calcola il totale come eBird.')
@@ -1704,7 +1825,7 @@ async function loadPhotos(codes) {
 /* ---------- events ---------- */
 $('#keySave').addEventListener('click', () => { const v = $('#key').value.trim(); if (!v) return; key = v; LS.set('key', v); $('#key').value = ''; render(); });
 $('#keyChange').addEventListener('click', () => { key = ''; LS.set('key', ''); render(); $('#key').focus(); });
-$('#travel').addEventListener('change', updatePreview);
+document.querySelectorAll('input[name=travel]').forEach(el => el.addEventListener('change', updatePreview));
 document.querySelectorAll('input[name=diff]').forEach(el => el.addEventListener('change', updatePreview));
 $('#gps').addEventListener('click', () => {
   clearLog();
@@ -1762,7 +1883,7 @@ $('#shareCh').addEventListener('click', shareChallenge);
 $('#impPlay').addEventListener('click', playImported);
 $('#impNo').addEventListener('click', () => { pendingImport = null; $('#importBox').classList.add('hide'); });
 $('#dexLvl').addEventListener('change', () => { LS.set('dexLvl', $('#dexLvl').value); renderDex(); });
-$('#dexWhere').addEventListener('click', e => {
+$('#dexChips').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]');
   if (!b) return;
   LS.set('dexLvl', b.dataset.v);
@@ -1780,7 +1901,7 @@ for (const id of ['#dexGrid', '#dexOut']) {
     e.preventDefault();
     LS.set('dexLvl', b.dataset.v);
     renderDex();
-    $('#dexLvl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#dexBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $(id).addEventListener('toggle', e => {
     const d = e.target;
@@ -1801,17 +1922,16 @@ addEventListener('hashchange', route);
 
 /* ---------- install ---------- */
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-if (!standalone && !LS.get('noInstall', false) && location.protocol === 'https:') $('#installBox').classList.remove('hide');
+if (standalone) $('#installTxt').textContent = 'Capreolus App è installata su questo dispositivo. Dall\'app eBird puoi condividerle le checklist: vengono verificate e il punteggio si aggiorna da solo.';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('#installBtn').classList.remove('hide'); });
 $('#installBtn').addEventListener('click', async () => { if (!deferredInstall) return; deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; $('#installBtn').classList.add('hide'); });
-$('#installHide').addEventListener('click', () => { LS.set('noInstall', true); $('#installBox').classList.add('hide'); });
-addEventListener('appinstalled', () => $('#installBox').classList.add('hide'));
+addEventListener('appinstalled', () => { $('#installBtn').classList.add('hide'); $('#installTxt').textContent = 'Capreolus App è installata.'; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- boot ---------- */
 const cfg = LS.get('cfg', null);
 if (cfg) {
-  $('#travel').value = ['5', '10', '25', '50'].includes(String(cfg.travel)) ? String(cfg.travel) : '25';
+  { const t = document.querySelector(`input[name=travel][value="${['5', '10', '25', '50'].includes(String(cfg.travel)) ? cfg.travel : 25}"]`); if (t) t.checked = true; }
   $('#sample').value = ['15', '25', '40'].includes(String(cfg.sample)) ? String(cfg.sample) : '25';
   const r = document.querySelector(`input[name=diff][value="${cfg.diff}"]`); if (r) r.checked = true;
 }
