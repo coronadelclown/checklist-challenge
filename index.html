@@ -512,7 +512,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
   <table>
     <tr><th></th><th>Facile</th><th>Media</th><th>Difficile</th></tr>
     <tr><td>Raggio della zona</td><td>45–60% della distanza</td><td>30–40%</td><td>18–25%</td></tr>
-    <tr><td>Obiettivo</td><td>specie di 3 checklist, valore mediano; almeno 10</td><td>5 checklist, 75° percentile; almeno 15</td><td>7 checklist, 90° percentile; almeno 20</td></tr>
+    <tr><td>Obiettivo</td><td>30–40% delle specie attese; almeno 10, al massimo una giornata da 3 checklist (valore mediano)</td><td>40–55%; almeno 15, al massimo 4 checklist (75° percentile)</td><td>55–70%; almeno 20, al massimo 5 checklist (90° percentile)</td></tr>
     <tr><td>Target semplice (10 punti)</td><td>≥50% delle checklist</td><td>30–60%</td><td>15–35%</td></tr>
     <tr><td>Target medio (30 punti)</td><td>25–50%</td><td>12–30%</td><td>6–15%</td></tr>
     <tr><td>Target difficile (50 punti)</td><td>10–25%</td><td>5–12%</td><td>2–6%</td></tr>
@@ -520,7 +520,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
   </table>
   <p><strong>La zona.</strong> È un cerchio centrato sulla tua posizione. Il raggio dipende dalla difficoltà e da quanto vuoi spostarti, con una piccola variazione casuale (minimo 1 km, massimo 25 km). Se intorno a te ci sono pochi dati eBird recenti, il cerchio si allarga a ogni nuovo tentativo, senza mai superare la tua distanza massima. <strong>Il mare aperto non conta:</strong> se una parte del cerchio cade in mare, il raggio si allarga finché la terraferma è pari a quella di un cerchio intero, sempre entro la tua distanza massima. Segnalazioni e checklist in mare aperto (oltre circa 1 km dalla costa) restano fuori dalla zona; spiagge, porti e seawatching da terra valgono. La costa viene da Natural Earth 1:10m (pubblico dominio), una carta semplificata: è precisa a qualche centinaio di metri, per questo il margine di 1 km.</p>
   <p><strong>Le specie della zona.</strong> Il "pool" comprende tutte le osservazioni pubbliche e validate degli ultimi 30 giorni nella zona: hotspot e luoghi personali, checklist complete, incomplete e occasionali. Restano fuori gli uccelli salvati solo in Merlin, che non entrano nei dati pubblici eBird, e le specie che eBird nasconde come sensibili.</p>
-  <p><strong>L'obiettivo.</strong> Prima la app stima quante specie ci sono davvero nella zona. Conta quelle segnalate su eBird nell'ultimo mese, ma in una zona piccola o poco battuta sono poche anche se gli uccelli ci sono. Per questo guarda anche un cerchio più ampio, di almeno 5 km, e lo riporta alla grandezza della zona con la relazione specie-area: dimezzando il raggio le specie scendono a circa il 70%. Tiene il valore più alto dei due: sono le <em>specie attese</em>. Poi calcola quattro valori e tiene il più alto, così una zona con poche checklist o checklist corte non dà un obiettivo troppo facile. 1) Pesca a caso gruppi di checklist complete fatte nella zona e conta quante specie diverse raccolgono insieme: è quanto trova chi fa un giro di 3, 5 o 7 checklist. 2) Se nella zona ci sono meno di 10 checklist complete, fa lo stesso con le checklist dei dintorni e ne prende il 65%, meno per le zone sotto i 5 km di raggio. 3) Una quota delle specie attese: 30–40% facile, 40–55% media, 55–70% difficile. 4) Un minimo per difficoltà: 10, 15 o 20 specie. L'obiettivo non supera il 90% delle specie attese. Nella sfida c'è scritto quale dei quattro valori l'ha deciso.</p>
+  <p><strong>L'obiettivo.</strong> Parte dalle <em>specie attese</em> nella zona: quelle segnalate su eBird nell'ultimo mese oppure, se la zona è piccola o poco battuta, una stima da un cerchio più ampio (almeno 5 km) riportata alla grandezza della zona con la relazione specie-area (dimezzando il raggio le specie scendono a circa il 70%). L'obiettivo è una quota di queste: 30–40% facile, 40–55% media, 55–70% difficile. Così cresce con la zona e con la difficoltà. Ha un minimo (10, 15 o 20 specie; se la zona ha meno di 10 checklist complete, anche il 65% di quello che si fa nei dintorni, meno per le zone sotto i 5 km) e un massimo. Il massimo è quello che una giornata nella zona può dare davvero: dove ci sono almeno 10 checklist complete, la app pesca gruppi di 3, 4 o 5 checklist fatte a pochi giorni l'una dall'altra e conta le specie che raccolgono insieme; altrove è il 90% delle specie attese. Un mese di uscite di più birder somma molte più specie di quelle che si vedono in un giorno solo, per questo il massimo non usa tutto il mese. Nella sfida c'è scritto cosa ha deciso l'obiettivo.</p>
   <p><strong>La frequenza dei target.</strong> Si calcola sulle checklist complete, come nei grafici a barre di eBird, ed è una media pesata tra la zona e i suoi dintorni (entro 30 km, o 4 volte il raggio): (presenze nella zona + 6 × frequenza nei dintorni) / (checklist della zona + 6). Con poche checklist nella zona pesano di più i dintorni, così una specie comunissima non diventa "rara" solo perché il campione locale è piccolo. Le checklist però si concentrano nei luoghi da birdwatching (zone umide, parchi, montagna) e sottostimano le specie di paesi e campagne, come la tortora dal collare. Per questo la app conta anche in quante località della zona la specie è stata segnalata negli ultimi 30 giorni, rispetto a tutte le località con segnalazioni: se è diffusa ovunque, quella quota fa da minimo alla sua frequenza e non può diventare un target difficile. Ogni target deve comparire in almeno una checklist completa del campione (della zona o della provincia): una specie mai registrata, per esempio un vagante, non può essere un target. Se in una fascia non c'è nessuna specie, la app sceglie quella con la frequenza più vicina e lo segnala.</p>
   <p><strong>La rarità.</strong> A volte compare una quarta carta speciale da 100 punti. Esce solo se nella zona, negli ultimi 7 giorni, c'è un'osservazione che eBird classifica come "notevole" (cioè rara per quel luogo e quel periodo secondo i filtri dei revisori regionali) e che risulta convalidata. Gli esotici fuggiti non contano. È un bonus: l'uccello potrebbe essersi spostato.</p>
   <table>
@@ -596,8 +596,8 @@ const fatal = e => e && (e.status === 401 || e.status === 403 || e.status === 0)
 const DIFF = {
   // tb: frequency bands for the 10, 30 and 50 point targets; they shift toward rarer species as difficulty rises
   facile:    { lab: 'Facile',    area: [.45, .60], k: 3, min: 10, q: .50, qLab: 'valore mediano', tb: [[.50, 1.01], [.25, .50], [.10, .25]], lo: .30, hi: .40, m: 1,    all: 15 },
-  media:     { lab: 'Media',     area: [.30, .40], k: 5, min: 15, q: .75, qLab: '75° percentile', tb: [[.30, .60], [.12, .30], [.05, .12]], lo: .40, hi: .55, m: 1.25, all: 25 },
-  difficile: { lab: 'Difficile', area: [.18, .25], k: 7, min: 20, q: .90, qLab: '90° percentile', tb: [[.15, .35], [.06, .15], [.02, .06]], lo: .55, hi: .70, m: 1.5,  all: 40 }
+  media:     { lab: 'Media',     area: [.30, .40], k: 4, min: 15, q: .75, qLab: '75° percentile', tb: [[.30, .60], [.12, .30], [.05, .12]], lo: .40, hi: .55, m: 1.25, all: 25 },
+  difficile: { lab: 'Difficile', area: [.18, .25], k: 5, min: 20, q: .90, qLab: '90° percentile', tb: [[.15, .35], [.06, .15], [.02, .06]], lo: .55, hi: .70, m: 1.5,  all: 40 }
 };
 const TK = ['easy', 'mid', 'hard'], TL = ['Target semplice', 'Target medio', 'Target difficile'], TP = [10, 30, 50];
 const RARE_PTS = 100;
@@ -797,13 +797,13 @@ async function sampleComplete(cands, n, label) {
   for (const c of [...cands].sort((x, y) => x.b - y.b)) (groups[c.loc || c.id] ||= []).push(c);
   const keys = shuffle(Object.keys(groups)), order = [];
   for (let i = 0; order.length < cands.length; i++) for (const k of keys) if (groups[k][i]) order.push(groups[k][i]);
-  const done = [], locs = new Set();
+  const done = [], dd = [], locs = new Set();
   let tries = 0;
   for (const c of order) {
     if (done.length >= n || tries >= n * 3) break;
     tries++;
     const cached = !!clStore[c.id];
-    try { const s = await summary(c.id); if (s.a) { done.push(s); locs.add(c.loc || c.id); } } catch (e) { if (fatal(e)) throw e; }
+    try { const s = await summary(c.id); if (s.a) { done.push(s); dd.push(c.b); locs.add(c.loc || c.id); } } catch (e) { if (fatal(e)) throw e; }
     logProg(`${label}: ${done.length}/${n} checklist complete`);
     if (!cached) await sleep(120);
   }
@@ -812,7 +812,7 @@ async function sampleComplete(cands, n, label) {
   const sets = done.map(s => [...new Set(s.s.map(toSp).filter(Boolean))]);
   const counts = {};
   for (const set of sets) for (const x of set) counts[x] = (counts[x] || 0) + 1;
-  return { n: done.length, counts, sets, locs: locs.size };
+  return { n: done.length, counts, sets, days: dd, locs: locs.size };
 }
 
 async function sampleZone(center, r, regions, hsIn, n, sea) {
@@ -854,18 +854,24 @@ async function sampleZone(center, r, regions, hsIn, n, sea) {
   const z = await sampleComplete(zone, n, 'Zona');
   const p = await sampleComplete(prov, Math.min(n, 25), 'Provincia');
   pruneCaches();
-  return { n: z.n, counts: z.counts, sets: z.sets, rsets: p.sets, locs: z.locs, median: median(z.sets.map(s => s.length)), days, rn: p.n, rcounts: p.counts, lz: zoneLocs.size };
+  return { n: z.n, counts: z.counts, sets: z.sets, sdays: z.days, rsets: p.sets, rdays: p.days, locs: z.locs, median: median(z.sets.map(s => s.length)), days, rn: p.n, rcounts: p.counts, lz: zoneLocs.size };
 }
 
-// Species a birder gathers by doing k complete checklists in the zone (Monte Carlo, q-th percentile).
-function accumulation(sets, k, q) {
+// Species a birder gathers by doing k complete checklists in the zone in one day (Monte Carlo, q-th percentile).
+// The k checklists are drawn close in time (within 3 days of each other, widened only if there are too few),
+// because checklists spread over a month by several birders add up more species than one day can hold.
+function accumulation(sets, k, q, days) {
   if (sets.length < Math.max(6, k + 1)) return null;
-  const vals = [];
+  const vals = [], all = sets.map((_, j) => j);
   for (let i = 0; i < 500; i++) {
-    const idx = new Set();
-    while (idx.size < k) idx.add(Math.floor(Math.random() * sets.length));
+    const a = Math.floor(Math.random() * sets.length);
+    let near = [];
+    for (const w of days && days.length === sets.length ? [3, 7, 15, 31] : [31]) {
+      near = all.filter(j => j !== a && (!days || Math.abs(days[j] - days[a]) <= w));
+      if (near.length >= k - 1) break;
+    }
     const u = new Set();
-    for (const j of idx) for (const s of sets[j]) u.add(s);
+    for (const j of [a, ...shuffle(near).slice(0, k - 1)]) for (const s of sets[j]) u.add(s);
     vals.push(u.size);
   }
   vals.sort((a, b) => a - b);
@@ -1002,18 +1008,17 @@ async function roll() {
           log(`Specie segnalate entro ${it(Rref)} km: ${Pref}. Specie attese nella zona: ${avail}${avail > P ? ` (su eBird ne risultano ${P}: zona poco battuta)` : ''}.`);
         } catch (e) { if (fatal(e)) throw e; }
       }
-      // Species goal: the hardest of several benchmarks, so a zone with few or short checklists does not give a goal that is too easy.
-      // - zona: what k complete checklists in the zone gather together (q-th percentile);
-      // - dintorni: the same with checklists from the surroundings, scaled down, used when the zone has fewer than 10 checklists;
-      // - specie: a share of the species expected in the zone (see avail);
-      // - minimo: a floor for the difficulty, never above the species expected in the zone.
-      const acc = accumulation(fr.sets, D.k, D.q), accR = fr.n < 10 ? accumulation(fr.rsets || [], D.k, D.q) : null;
+      // Species goal: a share of the species expected in the zone, set by the difficulty, so it grows with the zone and the level.
+      // - floor: the minimum for the difficulty and, when the zone has few checklists, what the surroundings suggest;
+      // - ceiling: where the zone has at least 10 complete checklists, what k checklists made within a few days of each other
+      //   gather together (q-th percentile), i.e. what one day in the zone can really give; otherwise 90% of the expected species.
+      const acc = fr.n >= 10 ? accumulation(fr.sets, D.k, D.q, fr.sdays) : null, accR = fr.n < 10 ? accumulation(fr.rsets || [], D.k, D.q, fr.rdays) : null;
       const ring = accR != null ? Math.round(accR * .65 * Math.min(1, Math.sqrt(r / 5))) : null;   // smaller zones hold fewer habitats than the surroundings
-      const est = [['zona', acc], ['dintorni', ring], ['specie', Math.round(avail * rand(D.lo, D.hi))], ['minimo', Math.min(D.min, avail)]].filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
-      const cap = Math.max(Math.floor(avail * .9), ring || 0);
-      let N = Math.max(5, Math.min(est[0][1], cap));
-      const src = est[0][0];
-      delete fr.sets; delete fr.rsets;
+      const share = Math.round(avail * rand(D.lo, D.hi)), lo = Math.max(Math.min(D.min, avail), ring || 0);
+      const hi = Math.max(lo, Math.min(acc ?? Infinity, Math.floor(avail * .9)));
+      const N = Math.max(5, Math.min(Math.max(share, lo), hi));
+      const src = N === share ? 'specie' : N === hi && hi < share ? (acc != null && hi === acc ? 'giornata' : 'tetto') : ring != null && N === ring ? 'dintorni' : 'minimo';
+      delete fr.sets; delete fr.rsets; delete fr.sdays; delete fr.rdays;
       LS.set('lastReg', regions[0] || '');
       C = {
         v: 4, id: newId(), created: new Date().toISOString(), phase: 'rolled', diff: cfg.diff, travel: cfg.travel,
@@ -1202,7 +1207,7 @@ function renderChallenge() {
   $('#chM').textContent = '×' + it(C.mult ?? r1(C.area.m * OLD_M[C.diff]));
   $('#chD').textContent = 'difficoltà ' + D.lab.toLowerCase();
   const chips = [`Specie segnalate nella zona in 30 giorni: ${C.P}`];
-  if (C.bench) chips.push(C.bench.src === 'dintorni' ? `Obiettivo: ${C.bench.q} di ${C.bench.k} checklist nei dintorni (pochi dati nella zona)` : C.bench.src === 'specie' ? `Obiettivo: ${C.bench.pct}% delle ${C.bench.av || C.P} specie attese nella zona` : C.bench.src === 'minimo' ? 'Obiettivo: minimo per questa difficoltà' : `Obiettivo: ${C.bench.q} di ${C.bench.k} checklist nella zona`);
+  if (C.bench) chips.push(C.bench.src === 'giornata' ? `Obiettivo: il massimo di una giornata nella zona (${C.bench.k} checklist, ${C.bench.q})` : C.bench.src === 'tetto' ? `Obiettivo: 90% delle ${C.bench.av} specie attese nella zona` : C.bench.src === 'dintorni' ? `Obiettivo: ${C.bench.q} di ${C.bench.k} checklist nei dintorni (pochi dati nella zona)` : C.bench.src === 'specie' ? `Obiettivo: ${C.bench.pct}% delle ${C.bench.av || C.P} specie attese nella zona` : C.bench.src === 'minimo' ? 'Obiettivo: minimo per questa difficoltà' : `Obiettivo: ${C.bench.q} di ${C.bench.k} checklist nella zona`);
   if (C.fr.n) chips.push(`Zona: ${C.fr.n} checklist complete` + (C.fr.locs ? ` da ${C.fr.locs} località` : ''));
   if (C.fr.rn) chips.push(`Dintorni: ${C.fr.rn} checklist complete`);
   if (C.lz) chips.push(`Località con segnalazioni nella zona: ${C.lz}`);
