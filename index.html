@@ -520,7 +520,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
   </table>
   <p><strong>La zona.</strong> È un cerchio centrato sulla tua posizione. Il raggio dipende dalla difficoltà e da quanto vuoi spostarti, con una piccola variazione casuale (minimo 1 km, massimo 25 km). Se intorno a te ci sono pochi dati eBird recenti, il cerchio si allarga a ogni nuovo tentativo, senza mai superare la tua distanza massima. <strong>Il mare aperto non conta:</strong> se una parte del cerchio cade in mare, il raggio si allarga finché la terraferma è pari a quella di un cerchio intero, sempre entro la tua distanza massima. Segnalazioni e checklist in mare aperto (oltre circa 1 km dalla costa) restano fuori dalla zona; spiagge, porti e seawatching da terra valgono. La costa viene da Natural Earth 1:10m (pubblico dominio), una carta semplificata: è precisa a qualche centinaio di metri, per questo il margine di 1 km.</p>
   <p><strong>Le specie della zona.</strong> Il "pool" comprende tutte le osservazioni pubbliche e validate degli ultimi 30 giorni nella zona: hotspot e luoghi personali, checklist complete, incomplete e occasionali. Restano fuori gli uccelli salvati solo in Merlin, che non entrano nei dati pubblici eBird, e le specie che eBird nasconde come sensibili.</p>
-  <p><strong>L'obiettivo.</strong> La app calcola quattro valori e tiene il più alto, così una zona con poche checklist o checklist molto corte non dà un obiettivo troppo facile. 1) Pesca a caso gruppi di checklist complete fatte nella zona e conta quante specie diverse raccolgono insieme: è quanto trova chi fa un giro di 3, 5 o 7 checklist. 2) Se nella zona ci sono meno di 10 checklist complete, fa lo stesso con le checklist dei dintorni e ne prende il 65%, meno per le zone sotto i 5 km di raggio, che hanno meno ambienti. 3) Una quota delle specie segnalate nella zona negli ultimi 30 giorni: 30–40% facile, 40–55% media, 55–70% difficile. 4) Un minimo per difficoltà: 10, 15 o 20 specie, mai più di quelle segnalate nella zona. L'obiettivo non supera il 90% delle specie segnalate nella zona, salvo quando i dintorni indicano che la zona è poco battuta. Nella sfida c'è scritto quale dei quattro valori ha deciso l'obiettivo.</p>
+  <p><strong>L'obiettivo.</strong> Prima la app stima quante specie ci sono davvero nella zona. Conta quelle segnalate su eBird nell'ultimo mese, ma in una zona piccola o poco battuta sono poche anche se gli uccelli ci sono. Per questo guarda anche un cerchio più ampio, di almeno 5 km, e lo riporta alla grandezza della zona con la relazione specie-area: dimezzando il raggio le specie scendono a circa il 70%. Tiene il valore più alto dei due: sono le <em>specie attese</em>. Poi calcola quattro valori e tiene il più alto, così una zona con poche checklist o checklist corte non dà un obiettivo troppo facile. 1) Pesca a caso gruppi di checklist complete fatte nella zona e conta quante specie diverse raccolgono insieme: è quanto trova chi fa un giro di 3, 5 o 7 checklist. 2) Se nella zona ci sono meno di 10 checklist complete, fa lo stesso con le checklist dei dintorni e ne prende il 65%, meno per le zone sotto i 5 km di raggio. 3) Una quota delle specie attese: 30–40% facile, 40–55% media, 55–70% difficile. 4) Un minimo per difficoltà: 10, 15 o 20 specie. L'obiettivo non supera il 90% delle specie attese. Nella sfida c'è scritto quale dei quattro valori l'ha deciso.</p>
   <p><strong>La frequenza dei target.</strong> Si calcola sulle checklist complete, come nei grafici a barre di eBird, ed è una media pesata tra la zona e i suoi dintorni (entro 30 km, o 4 volte il raggio): (presenze nella zona + 6 × frequenza nei dintorni) / (checklist della zona + 6). Con poche checklist nella zona pesano di più i dintorni, così una specie comunissima non diventa "rara" solo perché il campione locale è piccolo. Le checklist però si concentrano nei luoghi da birdwatching (zone umide, parchi, montagna) e sottostimano le specie di paesi e campagne, come la tortora dal collare. Per questo la app conta anche in quante località della zona la specie è stata segnalata negli ultimi 30 giorni, rispetto a tutte le località con segnalazioni: se è diffusa ovunque, quella quota fa da minimo alla sua frequenza e non può diventare un target difficile. Ogni target deve comparire in almeno una checklist completa del campione (della zona o della provincia): una specie mai registrata, per esempio un vagante, non può essere un target. Se in una fascia non c'è nessuna specie, la app sceglie quella con la frequenza più vicina e lo segnala.</p>
   <p><strong>La rarità.</strong> A volte compare una quarta carta speciale da 100 punti. Esce solo se nella zona, negli ultimi 7 giorni, c'è un'osservazione che eBird classifica come "notevole" (cioè rara per quel luogo e quel periodo secondo i filtri dei revisori regionali) e che risulta convalidata. Gli esotici fuggiti non contano. È un bonus: l'uccello potrebbe essersi spostato.</p>
   <table>
@@ -991,15 +991,26 @@ async function roll() {
       const rare = await findRarity(center, r, sea);
       if (rare) log(`Rarità nella zona: ${rare.n}.`, 'ok');
       const P = pool.length;
+      // Species really available in the zone. A small or little-visited zone has few eBird reports, so the count is also
+      // estimated from a wider circle (at least 5 km) scaled down with the species–area relation (species ∝ radius^0.5).
+      let avail = P, Pref = null;
+      const Rref = Math.min(50, Math.max(5, 3 * r));
+      if (Rref >= r * 1.5) {
+        try {
+          Pref = (await getPool(center, Rref, sea)).length;
+          avail = Math.max(P, Math.round(Pref * Math.sqrt(r / Rref)));
+          log(`Specie segnalate entro ${it(Rref)} km: ${Pref}. Specie attese nella zona: ${avail}${avail > P ? ` (su eBird ne risultano ${P}: zona poco battuta)` : ''}.`);
+        } catch (e) { if (fatal(e)) throw e; }
+      }
       // Species goal: the hardest of several benchmarks, so a zone with few or short checklists does not give a goal that is too easy.
       // - zona: what k complete checklists in the zone gather together (q-th percentile);
       // - dintorni: the same with checklists from the surroundings, scaled down, used when the zone has fewer than 10 checklists;
-      // - specie: a share of the species reported in the zone in the last 30 days;
-      // - minimo: a floor for the difficulty, never above the species reported in the zone.
+      // - specie: a share of the species expected in the zone (see avail);
+      // - minimo: a floor for the difficulty, never above the species expected in the zone.
       const acc = accumulation(fr.sets, D.k, D.q), accR = fr.n < 10 ? accumulation(fr.rsets || [], D.k, D.q) : null;
       const ring = accR != null ? Math.round(accR * .65 * Math.min(1, Math.sqrt(r / 5))) : null;   // smaller zones hold fewer habitats than the surroundings
-      const est = [['zona', acc], ['dintorni', ring], ['specie', Math.round(P * rand(D.lo, D.hi))], ['minimo', Math.min(D.min, P)]].filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
-      const cap = Math.max(Math.floor(P * .9), ring || 0);
+      const est = [['zona', acc], ['dintorni', ring], ['specie', Math.round(avail * rand(D.lo, D.hi))], ['minimo', Math.min(D.min, avail)]].filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
+      const cap = Math.max(Math.floor(avail * .9), ring || 0);
       let N = Math.max(5, Math.min(est[0][1], cap));
       const src = est[0][0];
       delete fr.sets; delete fr.rsets;
@@ -1009,7 +1020,7 @@ async function roll() {
         me: pos, center, dist, dir, regions,
         ref: byDist[0] ? { name: byDist[0].h.locName, d: r1(byDist[0].d) } : null,
         area: { k: 'r', lab: `Zona di ${it(r)} km di raggio`, r, m: 1, sea: fit.sea || 0, r0 },
-        mult: D.m, allBonus: D.all, bench: { k: D.k, q: D.qLab, src, pct: Math.round(100 * N / Math.max(1, P)) },
+        mult: D.m, allBonus: D.all, bench: { k: D.k, q: D.qLab, src, pct: Math.round(100 * N / Math.max(1, avail)), av: avail, ref: Pref != null ? [Rref, Pref] : null },
         N, P, pool, fr, rare, lz: fr.lz || 0, occ: {},
         targets: [], start: null, end: null, cls: []
       };
@@ -1191,7 +1202,7 @@ function renderChallenge() {
   $('#chM').textContent = '×' + it(C.mult ?? r1(C.area.m * OLD_M[C.diff]));
   $('#chD').textContent = 'difficoltà ' + D.lab.toLowerCase();
   const chips = [`Specie segnalate nella zona in 30 giorni: ${C.P}`];
-  if (C.bench) chips.push(C.bench.src === 'dintorni' ? `Obiettivo: ${C.bench.q} di ${C.bench.k} checklist nei dintorni (pochi dati nella zona)` : C.bench.src === 'specie' ? `Obiettivo: ${C.bench.pct}% delle specie segnalate nella zona nell'ultimo mese` : C.bench.src === 'minimo' ? 'Obiettivo: minimo per questa difficoltà' : `Obiettivo: ${C.bench.q} di ${C.bench.k} checklist nella zona`);
+  if (C.bench) chips.push(C.bench.src === 'dintorni' ? `Obiettivo: ${C.bench.q} di ${C.bench.k} checklist nei dintorni (pochi dati nella zona)` : C.bench.src === 'specie' ? `Obiettivo: ${C.bench.pct}% delle ${C.bench.av || C.P} specie attese nella zona` : C.bench.src === 'minimo' ? 'Obiettivo: minimo per questa difficoltà' : `Obiettivo: ${C.bench.q} di ${C.bench.k} checklist nella zona`);
   if (C.fr.n) chips.push(`Zona: ${C.fr.n} checklist complete` + (C.fr.locs ? ` da ${C.fr.locs} località` : ''));
   if (C.fr.rn) chips.push(`Dintorni: ${C.fr.rn} checklist complete`);
   if (C.lz) chips.push(`Località con segnalazioni nella zona: ${C.lz}`);
